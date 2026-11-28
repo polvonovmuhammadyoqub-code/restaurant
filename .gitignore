@@ -2,3 +2,4 @@ node_modules/
 dist/
 .env
 .env.*
+/src/data/oddmenu-test-menu.json

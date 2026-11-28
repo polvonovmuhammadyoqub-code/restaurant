@@ -15,7 +15,7 @@ export function HomeSections() {
     <div className="home-sections">
       <motion.section className="feature" id="menyu" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.7, ease }}>
         <div className="feature-copy">
-          <SectionHeading title={`${restaurant.restaurantName} menyusi`}>Taomlar va ichimliklar ro‘yxati tez orada shu yerda paydo bo‘ladi.</SectionHeading>
+          <SectionHeading title={`${restaurant.restaurantName} menyusi`}>Taomlar va ichimliklar bilan tanishing.</SectionHeading>
           <Link className="button" to="/menu">Menyuni ochish <ArrowUpRight size={16} /></Link>
         </div>
         <VideoCarousel slides={foodVideos} />

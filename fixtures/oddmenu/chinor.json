@@ -1,0 +1,35 @@
+{
+  "sourceUrl": "https://oddmenu.com/uz/p/chinor-restaurant",
+  "provenance": "Partial sample transcribed from the four menu examples supplied by the user. No live response was downloaded.",
+  "body": {
+    "restaurant": {
+      "name": "CHINOR RESTAURANT KHIVA"
+    },
+    "categories": [
+      {
+        "name": "Salatlar",
+        "dishes": [
+          { "name": "Chinor", "price": "38,000 UZS" }
+        ]
+      },
+      {
+        "name": "Shashliklar",
+        "dishes": [
+          { "name": "O\u0060rama", "weight": "120gr", "price": "30,000 UZS" }
+        ]
+      },
+      {
+        "name": "Suyuq taomlar",
+        "dishes": [
+          { "name": "Bulg\u0060or qalampirli sho\u0060rva", "price": "42.000 UZS" }
+        ]
+      },
+      {
+        "name": "Chinorcha steyklar",
+        "dishes": [
+          { "name": "Стейк Антрекот", "weight": "300гр", "price": "200,000 UZS" }
+        ]
+      }
+    ]
+  }
+}

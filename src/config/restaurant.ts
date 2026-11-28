@@ -1,3 +1,5 @@
+import { importedMenu } from '../data/menu';
+
 export const restaurant: {
   restaurantName: string;
   subtitle: string;
@@ -8,12 +10,12 @@ export const restaurant: {
   workingHours: string | null;
   mapUrl: string | null;
 } = {
-  restaurantName: 'SOFA',
+  restaurantName: 'SOFRA',
   subtitle: 'RESTAURANT',
   description: 'Yaxshi taom, iliq suhbat va bir dasturxon atrofidagi unutilmas lahzalar.',
-  phone: null,
-  instagram: null,
-  address: null,
-  workingHours: null,
+  phone: importedMenu?.restaurant.phone ?? null,
+  instagram: importedMenu?.restaurant.instagram ?? null,
+  address: importedMenu?.restaurant.address ?? null,
+  workingHours: importedMenu?.restaurant.workingHours ?? null,
   mapUrl: null,
 };

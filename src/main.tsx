@@ -8,11 +8,11 @@ import '@fontsource-variable/manrope';
 import { Brand, Navigation } from './components/Navigation';
 import { Hero } from './components/Hero';
 import { HomeSections } from './components/HomeSections';
+import { MenuPage } from './components/MenuPage';
 import { SplashScreen } from './components/SplashScreen';
 import './styles.css';
 
 const pages = [
-  { path: '/menu', title: 'Menyu', description: 'Taomlar va ichimliklar ro‘yxati tez orada qo‘shiladi.' },
   { path: '/reservation', title: 'Stol band qilish', description: 'Onlayn stol band qilish imkoniyati tez orada ochiladi.' },
   { path: '/cart', title: 'Savat', description: 'Savatingiz hozircha bo‘sh.', link: '/menu', label: 'Menyuni ochish' },
   { path: '/delivery', title: 'Yetkazib berish', description: 'Yetkazib berish va buyurtma tafsilotlari tez orada e’lon qilinadi.' },
@@ -47,6 +47,7 @@ function App() {
       <main>
         <Routes>
           <Route path="/" element={<><Hero /><HomeSections /></>} />
+          <Route path="/menu" element={<MenuPage />} />
           {pages.map(({ path, ...page }) => <Route key={path} path={path} element={<Page {...page} />} />)}
           <Route path="*" element={<Page title="Sahifa topilmadi" description="Bu manzilda sahifa mavjud emas." />} />
         </Routes>
