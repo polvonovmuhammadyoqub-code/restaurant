@@ -1,0 +1,213 @@
+.dish-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 20px;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  color: inherit;
+  border: 0;
+  background: transparent;
+}
+
+.dish-dialog[open] {
+  display: grid;
+  place-items: center;
+}
+
+.dish-dialog::backdrop {
+  background: transparent;
+}
+
+.dish-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 75%);
+  pointer-events: none;
+}
+
+.dish-dialog-panel {
+  position: relative;
+  width: min(100%, 600px);
+  max-height: min(88dvh, 860px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #161511;
+  box-shadow: 0 24px 70px #0009;
+  color-scheme: dark;
+}
+
+.dish-dialog-tools {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 0;
+}
+
+.dish-dialog-handle {
+  display: none;
+}
+
+.dish-dialog-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #ffffff28;
+  border-radius: 50%;
+  background: #0b0b0adc;
+  color: #f5f1e8;
+  cursor: pointer;
+}
+
+.dish-dialog-close:hover { background: #28241b; }
+
+.dish-dialog-media {
+  height: clamp(140px, 32dvh, 300px);
+  overflow: hidden;
+}
+
+.dish-dialog-media .menu-media {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.dish-dialog-copy {
+  padding: clamp(20px, 4vw, 32px);
+}
+
+.dish-dialog-copy h2 {
+  font-size: clamp(2.45rem, 7vw, 3.6rem);
+  line-height: 1;
+}
+
+.dish-dialog-copy p {
+  margin: 12px 0 0;
+  font-size: .91rem;
+  line-height: 1.6;
+}
+
+.dish-dialog-copy strong {
+  color: #f5f1e8;
+  font-weight: 600;
+}
+
+.dish-dialog-copy .dish-dialog-category {
+  margin: 0 0 8px;
+  color: #d4b875;
+  font-size: .77rem;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+
+.dish-dialog-copy .dish-dialog-weight {
+  font-variant-numeric: tabular-nums;
+}
+
+.dish-dialog-copy .dish-dialog-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 14px;
+  margin-top: 14px;
+  color: #e3c585;
+  font-size: 1.2rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.dish-dialog-price del {
+  color: var(--muted);
+  font-size: .86rem;
+  font-weight: 500;
+}
+
+.dish-dialog-actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(8px, 2vw, 14px);
+  padding: 14px clamp(16px, 4vw, 32px);
+  border-top: 1px solid var(--line);
+  background: #161511;
+}
+
+.dish-quantity {
+  display: grid;
+  grid-template-columns: 42px minmax(28px, auto) 42px;
+  align-items: center;
+  color: #f5f1e8;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.dish-quantity button {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dish-quantity button:disabled { opacity: .38; cursor: default; }
+.dish-quantity button:hover:not(:disabled) { background: #c6a6671f; }
+.dish-quantity output { text-align: center; font-size: .88rem; font-variant-numeric: tabular-nums; }
+
+.dish-dialog-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 9px clamp(8px, 2vw, 16px);
+  border: 1px solid #d4b875;
+  border-radius: 8px;
+  background: var(--gold);
+  color: #10100f;
+  cursor: pointer;
+  font: 750 clamp(.74rem, 2.5vw, .88rem) / 1.25 'Manrope Variable', sans-serif;
+}
+
+.dish-dialog-add:hover { background: #d9bd7d; }
+
+@media (max-width: 700px) {
+  .dish-dialog { padding: 0; }
+  .dish-dialog[open] { align-items: end; }
+  .dish-dialog-panel {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 20px 20px 0 0;
+  }
+  .dish-dialog-handle {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    display: block;
+    width: 36px;
+    height: 4px;
+    border-radius: 4px;
+    background: #f5f1e875;
+    box-shadow: 0 1px 6px #0009;
+    transform: translateX(-50%);
+  }
+  .dish-dialog-actions { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+}
