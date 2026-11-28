@@ -25,7 +25,7 @@ export function Navigation() {
     <>
       <motion.header className="header" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
         <div className="header-inner">
-          <Link className="brand-link" to="/" aria-label="SOFRA bosh sahifasi"><Brand /></Link>
+          <Link className="brand-link" to="/" aria-label={`${restaurant.restaurantName} bosh sahifasi`}><Brand /></Link>
           <nav className="desktop-nav" aria-label="Asosiy navigatsiya">
             {desktop.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
             <Link to="/#boglanish">Bog‘lanish</Link>

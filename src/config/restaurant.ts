@@ -8,7 +8,7 @@ export const restaurant: {
   workingHours: string | null;
   mapUrl: string | null;
 } = {
-  restaurantName: 'SOFRA',
+  restaurantName: 'SOFA',
   subtitle: 'RESTAURANT',
   description: 'Yaxshi taom, iliq suhbat va bir dasturxon atrofidagi unutilmas lahzalar.',
   phone: null,
