@@ -64,6 +64,23 @@ Export short H.264 MP4 clips. Use 1920×1080 for a landscape source or 1080×192
 
 Media paths are managed in [media.ts](src/config/media.ts). After adding files, build again so the deployment includes them. Restart the local dev server after adding posters so it detects them.
 
+## Stock demo videos
+
+The default media configuration currently uses six Pexels stock videos for the demo. Pexels marks these pages as free to use; keep the source links for provenance and replace them with SOFRA's own footage when available.
+
+- Hero 1: https://www.pexels.com/video/cozy-restaurant-ambiance-with-modern-lighting-36805137/
+- Hero 2: https://www.pexels.com/video/cozy-indoor-restaurant-with-relaxed-ambiance-35545287/
+- Hero 3: https://www.pexels.com/video/a-chef-is-preparing-food-on-plates-19905887/
+- Food 1: https://www.pexels.com/video/chef-serving-sliced-steak-on-plate-indoors-35517076/
+- Food 2: https://www.pexels.com/video/a-chef-is-preparing-a-dish-on-a-white-plate-28368574/
+- Food 3: https://www.pexels.com/video/a-chef-is-preparing-food-on-a-wooden-table-15471883/
+
+To switch back to locally hosted restaurant footage, add the six files listed above under `public/videos/` and set:
+
+```sh
+VITE_USE_LOCAL_RESTAURANT_VIDEOS=1
+```
+
 ## Deployment
 
 Publish the `dist/` directory produced by `npm run build`. The [Vercel config](vercel.json) serves existing files and rewrites direct visits to `/menu`, `/cart`, `/delivery`, and `/reservation` to the app. Unknown extensionless paths use the app’s 404 screen with a 404 response. On other static hosts, configure the same fallback for these routes and serve static assets normally.
