@@ -11,14 +11,11 @@ import { OrderFlow } from './components/order/OrderFlow';
 import { Hero } from './components/Hero';
 import { HomeSections } from './components/HomeSections';
 import { MenuPage } from './components/MenuPage';
+import { ReservationPage } from './components/reservation/ReservationPage';
 import { SplashScreen } from './components/SplashScreen';
 import { testMenu } from './data/menu';
 import { CartProvider, useCart } from './features/cart/CartContext';
 import './styles.css';
-
-const pages = [
-  { path: '/reservation', title: 'Stol band qilish', description: 'Onlayn stol band qilish imkoniyati tez orada ochiladi.' },
-];
 
 function Page({ title, description, link = '/', label = 'Bosh sahifaga qaytish' }: {
   title: string; description: string; link?: string; label?: string;
@@ -68,7 +65,7 @@ function App() {
           <Route path="/menu" element={<MenuPage />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/delivery" element={<DeliveryPage />} />
-          {pages.map(({ path, ...page }) => <Route key={path} path={path} element={<Page {...page} />} />)}
+          <Route path="/reservation" element={<ReservationPage />} />
           <Route path="*" element={<Page title="Sahifa topilmadi" description="Bu manzilda sahifa mavjud emas." />} />
         </Routes>
       </main>

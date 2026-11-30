@@ -3,7 +3,8 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { foodVideos } from '../config/media';
 import { restaurant } from '../config/restaurant';
-import { ContactLinks, ease } from './Hero';
+import { ContactSection } from './contact/ContactSection';
+import { ease } from './Hero';
 import { VideoCarousel } from './VideoCarousel';
 
 function SectionHeading({ title, children }: { title: string; children: string }) {
@@ -23,7 +24,7 @@ export function HomeSections() {
       <motion.div className="service-grid" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.7, ease }}>
         <section>
           <CalendarDays size={24} strokeWidth={1.4} />
-          <SectionHeading title="Stol band qilish">Uchrashuv yoki oilaviy oqshom uchun stol band qilish sahifasi.</SectionHeading>
+          <SectionHeading title="Stol band qilish">Tashrifingiz uchun sana, vaqt va mehmonlar sonini belgilang.</SectionHeading>
           <Link className="button" to="/reservation">Band qilish <ArrowUpRight size={16} /></Link>
         </section>
         <section>
@@ -32,12 +33,7 @@ export function HomeSections() {
           <Link className="button" to="/delivery">Yetkazib berish <ArrowUpRight size={16} /></Link>
         </section>
       </motion.div>
-      <section className="contact-section" id="boglanish">
-        <SectionHeading title="Bog‘lanish">{restaurant.address ?? 'Aloqa ma’lumotlari tez orada qo‘shiladi.'}</SectionHeading>
-        {restaurant.workingHours && <p>{restaurant.workingHours}</p>}
-        {restaurant.mapUrl && <a className="button" href={restaurant.mapUrl}>Xaritada ko‘rish</a>}
-        <ContactLinks />
-      </section>
+      <ContactSection />
     </div>
   );
 }

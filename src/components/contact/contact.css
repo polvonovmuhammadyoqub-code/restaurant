@@ -1,0 +1,95 @@
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+
+.contact-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 650;
+  transition: color .2s;
+}
+
+.contact-links a:hover,
+.contact-links a:focus-visible {
+  color: #d4b875;
+}
+
+.hero .contact-links {
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.contact-section {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: clamp(24px, 5vw, 66px);
+  margin-top: clamp(48px, 7vw, 88px);
+  padding-top: clamp(25px, 5vw, 52px);
+  border-top: 1px solid var(--line);
+}
+
+.contact-section .contact-links {
+  margin-top: 14px;
+}
+
+.contact-section .contact-links a,
+.reservation-contact-actions a {
+  padding: 8px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: #eee2cc;
+  background: #161410;
+}
+
+.contact-section .contact-links a:hover,
+.reservation-contact-actions a:hover {
+  border-color: #a98d52;
+  color: #e3c687;
+}
+
+.location-card {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+  padding: clamp(20px, 4vw, 36px);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: radial-gradient(ellipse at top right, #3c301d55, transparent 65%), #151411;
+}
+
+.location-details {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.location-details > svg {
+  flex: none;
+  color: var(--gold);
+}
+
+.location-details h3 {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.contact-section .location-details p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+@media (max-width: 700px) {
+  .contact-section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -76,7 +76,7 @@ h1, h2 { margin: 0; font-family: var(--serif); font-weight: 500; line-height: 0.
   color: #d4b875;
 }
 .hero p { max-width: 420px; margin: 25px auto 30px; }
-.hero-actions, .contact-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .button {
   display: inline-flex;
   align-items: center;
@@ -92,9 +92,6 @@ h1, h2 { margin: 0; font-family: var(--serif); font-weight: 500; line-height: 0.
 .button:hover { background: #c6a6671c; border-color: #d4b875; }
 .button-primary { background: var(--gold); color: #10100f; border-color: var(--gold); }
 .button-primary:hover { background: #e1c686; }
-.contact-links { margin-top: 24px; gap: 22px; }
-.contact-links > * { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .75rem; min-height: 38px; }
-.contact-links a:hover { color: #d4b875; }
 .hero-scroll { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); display: grid; place-items: center; width: 43px; height: 43px; background: #10100f; color: var(--gold); border: 1px solid var(--line); }
 
 .video-carousel {
@@ -117,8 +114,6 @@ h1, h2 { margin: 0; font-family: var(--serif); font-weight: 500; line-height: 0.
 .home-sections p { margin: 15px 0 24px; }
 .service-grid { margin-top: 16px; gap: 16px; }
 .service-grid section > svg { color: var(--gold); margin-bottom: 15px; }
-.contact-section { padding: 72px 0 0; text-align: center; }
-.contact-section .contact-links { margin-top: 8px; }
 .page { display: grid; justify-items: center; align-content: center; padding: 54px 24px; min-height: calc(100svh - var(--header) - 130px); text-align: center; background: radial-gradient(ellipse at center, #211a11, #0b0b0a 72%); }
 .page h1 { font-size: clamp(3.4rem, 9vw, 7rem); }
 .page p { margin: 20px 0 26px; }
@@ -150,7 +145,6 @@ footer { display: grid; place-items: center; padding: 34px; border-top: 1px soli
   .hero-scroll { bottom: 12px; }
   .hero p { font-size: .9rem; }
   .hero-actions { display: grid; width: min(100%, 240px); margin-inline: auto; }
-  .contact-links { margin-top: 15px; }
   .home-sections { width: calc(100% - 32px); }
   .feature, .service-grid { grid-template-columns: minmax(0, 1fr); }
   .food-video { border-left: 0; border-top: 1px solid var(--line); min-height: 230px; }

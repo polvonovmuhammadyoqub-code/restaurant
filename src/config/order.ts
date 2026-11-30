@@ -18,7 +18,7 @@ export const orderConfig: {
   pickupAddress: null,
   contact: {
     phone: restaurant.phone,
-    telegramUrl: null,
-    whatsappUrl: null,
+    telegramUrl: restaurant.telegram,
+    whatsappUrl: restaurant.whatsapp,
   },
 };
