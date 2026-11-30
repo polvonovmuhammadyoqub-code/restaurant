@@ -5,6 +5,7 @@ export type CartLine = {
   name: MenuDish['name'];
   unitPrice: MenuDish['price'];
   currency: MenuDish['currency'];
+  image?: MenuDish['image'];
   quantity: number;
 };
 
@@ -20,4 +21,6 @@ export type CartState = {
   addItem: (dish: MenuDish, quantity?: number) => void;
   increment: (dishId: CartLine['dishId']) => void;
   decrement: (dishId: CartLine['dishId']) => void;
+  remove: (dishId: CartLine['dishId']) => void;
+  clear: () => void;
 };

@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import '@fontsource-variable/cormorant-garamond';
 import '@fontsource-variable/manrope';
 import { Brand, Navigation } from './components/Navigation';
+import { CartEmpty, CartPage } from './components/cart/CartPage';
+import { OrderFlow } from './components/order/OrderFlow';
 import { Hero } from './components/Hero';
 import { HomeSections } from './components/HomeSections';
 import { MenuPage } from './components/MenuPage';
@@ -16,7 +18,6 @@ import './styles.css';
 
 const pages = [
   { path: '/reservation', title: 'Stol band qilish', description: 'Onlayn stol band qilish imkoniyati tez orada ochiladi.' },
-  { path: '/delivery', title: 'Yetkazib berish', description: 'Yetkazib berish va buyurtma tafsilotlari tez orada e’lon qilinadi.' },
 ];
 
 function Page({ title, description, link = '/', label = 'Bosh sahifaga qaytish' }: {
@@ -31,11 +32,20 @@ function Page({ title, description, link = '/', label = 'Bosh sahifaga qaytish' 
   );
 }
 
-function CartPage() {
+function DeliveryPage() {
   const { itemCount } = useCart();
-  const description = itemCount ? `Savatingizda ${itemCount} ta taom bor.` : 'Savatingiz hozircha bo‘sh.';
-  const previewLabel = testMenu ? `Test menyu · ${testMenu.restaurant.name}. ` : '';
-  return <Page title="Savat" description={previewLabel + description} link="/menu" label="Menyuni ochish" />;
+  const navigate = useNavigate();
+  return (
+    <section className="cart-page" aria-labelledby="order-title">
+      <header className="cart-head">
+        <div>
+          <h1 id="order-title">Buyurtma</h1>
+          {testMenu && itemCount === 0 && <p>Test menyu · {testMenu.restaurant.name}</p>}
+        </div>
+      </header>
+      {itemCount > 0 ? <OrderFlow onBack={() => navigate('/cart')} /> : <CartEmpty />}
+    </section>
+  );
 }
 
 function App() {
@@ -57,6 +67,7 @@ function App() {
           <Route path="/" element={<><Hero /><HomeSections /></>} />
           <Route path="/menu" element={<MenuPage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/delivery" element={<DeliveryPage />} />
           {pages.map(({ path, ...page }) => <Route key={path} path={path} element={<Page {...page} />} />)}
           <Route path="*" element={<Page title="Sahifa topilmadi" description="Bu manzilda sahifa mavjud emas." />} />
         </Routes>

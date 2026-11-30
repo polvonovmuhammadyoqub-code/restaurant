@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { importedMenu, testMenu } from '../../data/menu';
 import type { MenuDish } from '../../types/menu';
 import type { CartLine, CartState } from './cartTypes';
 
@@ -8,9 +9,11 @@ function isQuantity(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 }
 
-function isStoredLine(value: unknown): value is CartLine {
+type StoredLine = Omit<CartLine, 'image'> & { image?: unknown };
+
+function isStoredLine(value: unknown): value is StoredLine {
   if (!value || typeof value !== 'object') return false;
-  const line = value as Partial<CartLine>;
+  const line = value as Partial<StoredLine>;
   return typeof line.dishId === 'string' && line.dishId.trim().length > 0
     && typeof line.name === 'string' && line.name.trim().length > 0
     && isQuantity(line.quantity)
@@ -18,15 +21,18 @@ function isStoredLine(value: unknown): value is CartLine {
     && (line.currency === null || (typeof line.currency === 'string' && /^[A-Z]{3}$/u.test(line.currency)));
 }
 
-function loadCart(storageKey: string): CartLine[] {
+function loadCart(storageKey: string, dishes: MenuDish[]): CartLine[] {
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
     if (!Array.isArray(stored)) return [];
+    const images = new Map(dishes.map(({ id, image }) => [id, image]));
     const lines = new Map<CartLine['dishId'], CartLine>();
     for (const value of stored) {
       if (!isStoredLine(value) || lines.has(value.dishId)) continue;
       const { dishId, name, unitPrice, currency, quantity } = value;
-      lines.set(dishId, { dishId, name, unitPrice, currency, quantity });
+      const savedImage = typeof value.image === 'string' && value.image.trim() ? value.image : null;
+      const image = savedImage ?? images.get(dishId) ?? null;
+      lines.set(dishId, { dishId, name, unitPrice, currency, quantity, image });
     }
     return [...lines.values()];
   } catch {
@@ -36,7 +42,8 @@ function loadCart(storageKey: string): CartLine[] {
 
 export function CartProvider({ preview, children }: { preview: boolean; children: ReactNode }) {
   const storageKey = preview ? 'sofra-cart-preview-v1' : 'sofra-cart-v1';
-  const [lines, setLines] = useState(() => loadCart(storageKey));
+  const menu = preview ? testMenu : importedMenu;
+  const [lines, setLines] = useState(() => loadCart(storageKey, menu?.dishes ?? []));
 
   useEffect(() => {
     try {
@@ -59,6 +66,7 @@ export function CartProvider({ preview, children }: { preview: boolean; children
         name: dish.name,
         unitPrice: dish.price,
         currency: dish.currency,
+        image: dish.image,
         quantity: nextQuantity,
       };
       return existing ? current.map((entry) => entry.dishId === dish.id ? line : entry) : [...current, line];
@@ -71,7 +79,6 @@ export function CartProvider({ preview, children }: { preview: boolean; children
       if (!existing) return current;
 
       const quantity = existing.quantity + delta;
-      if (quantity === 0) return current.filter((line) => line.dishId !== dishId);
       if (!isQuantity(quantity)) return current;
       return current.map((line) => line.dishId === dishId ? { ...line, quantity } : line);
     });
@@ -91,6 +98,8 @@ export function CartProvider({ preview, children }: { preview: boolean; children
     addItem,
     increment: (dishId) => changeQuantity(dishId, 1),
     decrement: (dishId) => changeQuantity(dishId, -1),
+    remove: (dishId) => setLines((current) => current.filter((line) => line.dishId !== dishId)),
+    clear: () => setLines([]),
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

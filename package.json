@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "import:oddmenu": "node scripts/import-oddmenu.ts",
     "import:oddmenu:snapshot": "node scripts/import-oddmenu.ts --snapshot",
-    "test:oddmenu": "node --test scripts/*.test.ts"
+    "test:oddmenu": "node --test scripts/*.test.ts",
+    "test:order": "node --test tests/order.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/cormorant-garamond": "^5.3.0",
