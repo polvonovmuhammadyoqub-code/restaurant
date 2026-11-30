@@ -1,0 +1,79 @@
+# SOFRA Restaurant
+
+An Uzbek-language restaurant site built with React, TypeScript, Vite, React Router, Framer Motion, and Lucide. It includes the home and contact sections, menu, cart, delivery checkout, and reservation form.
+
+## Local development
+
+Use Node.js 24 and npm 11. Run commands from the repository root.
+
+```sh
+npm install
+npm run dev
+```
+
+Before deploying, run the checks and preview the production build.
+
+```sh
+npm run lint
+npm run test:oddmenu
+npm run test:order
+npm run test:reservation
+npm run build
+npm run preview
+```
+
+## Restaurant settings
+
+Add confirmed phone, Instagram, Telegram, WhatsApp, address, working hours, and map details in [restaurant.ts](src/config/restaurant.ts). Use full HTTPS URLs for social and map links. For map coordinates, supply a verified latitude and longitude as `{ lat, lng }`. Leave missing details as `null`. The official SOFRA menu may also supply verified restaurant details.
+
+Set delivery and pickup availability, fees, and the pickup location in [order.ts](src/config/order.ts). Configure the guest limits, schedule, and any available halls in [reservation.ts](src/config/reservation.ts). Order and reservation forms currently prepare local drafts. A receiving integration is required to accept them online.
+
+## Menu import
+
+Run the live OddMenu importer when the source is reachable. The script uses `curl` for the source response and can use Chromium through Playwright to read browser-rendered data. Set `CHROMIUM_PATH` if Chromium is installed outside its usual path.
+
+```sh
+npm run import:oddmenu -- https://oddmenu.com/uz/p/sofrarestaurant
+```
+
+This official source writes `src/data/sofra-menu.json`. Review the normalized categories, prices, and images after importing. The app reads this file by default and shows an empty menu state while it is missing.
+
+For local testing, generate the labelled CHINOR preview from the [partial snapshot](fixtures/oddmenu/README.md).
+
+```sh
+npm run import:oddmenu:snapshot -- chinor
+VITE_ODDMENU_TEST_PREVIEW=1 npm run dev
+```
+
+Open `/menu` to see the preview. Keep `VITE_ODDMENU_TEST_PREVIEW` unset for production builds.
+
+## Restaurant media
+
+Place the restaurant's clips and optional poster images at the following paths. The site uses its built-in fallback while media is missing.
+
+| Video | Optional poster |
+| --- | --- |
+| `public/videos/hero-1.mp4` | `public/videos/posters/hero-1.webp` |
+| `public/videos/hero-2.mp4` | `public/videos/posters/hero-2.webp` |
+| `public/videos/hero-3.mp4` | `public/videos/posters/hero-3.webp` |
+| `public/videos/food-1.mp4` | `public/videos/posters/food-1.webp` |
+| `public/videos/food-2.mp4` | `public/videos/posters/food-2.webp` |
+| `public/videos/food-3.mp4` | `public/videos/posters/food-3.webp` |
+
+Export short H.264 MP4 clips. Use 1920×1080 for a landscape source or 1080×1920 for portrait. Remove the audio track when possible and compress for mobile playback. Keep key details near the center because the hero crops to fit the display. Clips play muted and advance after about five seconds.
+
+Media paths are managed in [media.ts](src/config/media.ts). After adding files, build again so the deployment includes them. Restart the local dev server after adding posters so it detects them.
+
+## Deployment
+
+Publish the `dist/` directory produced by `npm run build`. The [Vercel config](vercel.json) serves existing files and rewrites direct visits to `/menu`, `/cart`, `/delivery`, and `/reservation` to the app. Unknown extensionless paths use the app’s 404 screen with a 404 response. On other static hosts, configure the same fallback for these routes and serve static assets normally.
+
+Vite may report `MODULE_LEVEL_DIRECTIVE` for dependency-level `use client` directives. These directives are for React Server Components, and this app renders in the browser.
+
+To add an image to shared links, place a restaurant image at `public/og-image.jpg`. Add the following tags inside the `head` of [index.html](index.html), substituting the public HTTPS domain, and redeploy.
+
+```html
+<meta property="og:url" content="https://www.example.com/" />
+<meta property="og:image" content="https://www.example.com/og-image.jpg" />
+<meta property="og:image:alt" content="SOFRA restorani" />
+```

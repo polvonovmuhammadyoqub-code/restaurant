@@ -14,7 +14,7 @@ function SectionHeading({ title, children }: { title: string; children: string }
 export function HomeSections() {
   return (
     <div className="home-sections">
-      <motion.section className="feature" id="menyu" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.7, ease }}>
+      <motion.section className="feature" id="menyu" tabIndex={-1} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5, ease }}>
         <div className="feature-copy">
           <SectionHeading title={`${restaurant.restaurantName} menyusi`}>Taomlar va ichimliklar bilan tanishing.</SectionHeading>
           <Link className="button" to="/menu">Menyuni ochish <ArrowUpRight size={16} /></Link>

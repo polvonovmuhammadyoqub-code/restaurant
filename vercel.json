@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/(menu|cart|delivery|reservation)/?", "dest": "/index.html", "methods": ["GET", "HEAD"] },
+    { "src": "/[^.]*", "dest": "/index.html", "status": 404, "methods": ["GET", "HEAD"] }
+  ]
+}

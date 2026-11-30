@@ -1,13 +1,16 @@
+declare const __SOFRA_VIDEO_POSTERS__: readonly string[];
+
 export type VideoSlide = { src: string; poster?: string };
 
-export const heroVideos: VideoSlide[] = [
-  { src: '/videos/hero-1.mp4' },
-  { src: '/videos/hero-2.mp4' },
-  { src: '/videos/hero-3.mp4' },
-];
+const availablePosters = new Set(__SOFRA_VIDEO_POSTERS__);
 
-export const foodVideos: VideoSlide[] = [
-  { src: '/videos/food-1.mp4' },
-  { src: '/videos/food-2.mp4' },
-  { src: '/videos/food-3.mp4' },
-];
+function video(name: string): VideoSlide {
+  const poster = `${name}.webp`;
+  return {
+    src: `/videos/${name}.mp4`,
+    poster: availablePosters.has(poster) ? `/videos/posters/${poster}` : undefined,
+  };
+}
+
+export const heroVideos = ['hero-1', 'hero-2', 'hero-3'].map(video);
+export const foodVideos = ['food-1', 'food-2', 'food-3'].map(video);

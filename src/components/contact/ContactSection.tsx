@@ -26,6 +26,7 @@ export function ContactSection() {
     <motion.section
       className="contact-section"
       id="boglanish"
+      tabIndex={-1}
       aria-labelledby="contact-heading"
       initial={reducedMotion ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}

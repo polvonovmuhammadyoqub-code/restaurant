@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Utensils } from 'lucide-react';
+import './dish-image.css';
 
 export function DishImage({ image }: { image: string | null }) {
   const [loaded, setLoaded] = useState<string>();

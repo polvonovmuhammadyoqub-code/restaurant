@@ -1,73 +1,78 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
-import { ArrowUpRight } from 'lucide-react';
 import '@fontsource-variable/cormorant-garamond';
 import '@fontsource-variable/manrope';
 import { Brand, Navigation } from './components/Navigation';
-import { CartEmpty, CartPage } from './components/cart/CartPage';
-import { OrderFlow } from './components/order/OrderFlow';
 import { Hero } from './components/Hero';
 import { HomeSections } from './components/HomeSections';
-import { MenuPage } from './components/MenuPage';
-import { ReservationPage } from './components/reservation/ReservationPage';
+import { NotFound } from './components/site/NotFound';
+import { SiteErrorBoundary } from './components/site/SiteErrorBoundary';
 import { SplashScreen } from './components/SplashScreen';
 import { testMenu } from './data/menu';
-import { CartProvider, useCart } from './features/cart/CartContext';
+import { CartProvider } from './features/cart/CartContext';
 import './styles.css';
 
-function Page({ title, description, link = '/', label = 'Bosh sahifaga qaytish' }: {
-  title: string; description: string; link?: string; label?: string;
-}) {
-  return (
-    <section className="page">
-      <h1>{title}</h1>
-      <p>{description}</p>
-      <Link className="button" to={link}>{label}<ArrowUpRight size={16} /></Link>
-    </section>
-  );
+const MenuPage = lazy(() => import('./components/MenuPage').then(({ MenuPage }) => ({ default: MenuPage })));
+const CartPage = lazy(() => import('./components/cart/CartPage').then(({ CartPage }) => ({ default: CartPage })));
+const DeliveryPage = lazy(() => import('./components/order/DeliveryPage').then(({ DeliveryPage }) => ({ default: DeliveryPage })));
+const ReservationPage = lazy(() => import('./components/reservation/ReservationPage').then(({ ReservationPage }) => ({ default: ReservationPage })));
+
+function RouteContent({ children }: { children: ReactNode }) {
+  const { pathname, hash } = useLocation();
+  const previousPath = useRef<string>(undefined);
+
+  useLayoutEffect(() => {
+    const anchor = hash && document.getElementById(hash.slice(1));
+    if (anchor) {
+      anchor.scrollIntoView({ block: 'start' });
+      anchor.focus({ preventScroll: true });
+    } else if (previousPath.current !== pathname) {
+      window.scrollTo(0, 0);
+      if (previousPath.current !== undefined) {
+        document.getElementById('main-content')?.focus({ preventScroll: true });
+      }
+    }
+    previousPath.current = pathname;
+  }, [pathname, hash]);
+
+  return <div className="route-content" key={pathname}>{children}</div>;
 }
 
-function DeliveryPage() {
-  const { itemCount } = useCart();
-  const navigate = useNavigate();
+function RoutePlaceholder() {
   return (
-    <section className="cart-page" aria-labelledby="order-title">
-      <header className="cart-head">
-        <div>
-          <h1 id="order-title">Buyurtma</h1>
-          {testMenu && itemCount === 0 && <p>Test menyu · {testMenu.restaurant.name}</p>}
-        </div>
-      </header>
-      {itemCount > 0 ? <OrderFlow onBack={() => navigate('/cart')} /> : <CartEmpty />}
-    </section>
+    <div className="route-placeholder" role="status">
+      <span className="visually-hidden">Sahifa ochilmoqda</span>
+      <span aria-hidden="true" />
+      <span aria-hidden="true" />
+    </div>
   );
 }
 
 function App() {
-  const { pathname, hash } = useLocation();
-  useEffect(() => {
-    if (hash) {
-      document.getElementById(hash.slice(1))?.scrollIntoView();
-    } else {
-      window.scrollTo(0, 0);
-    }
-  }, [pathname, hash]);
+  const { pathname } = useLocation();
 
   return (
     <MotionConfig reducedMotion="user">
-      <SplashScreen />
+      {pathname === '/' && <SplashScreen />}
+      <a className="skip-link" href="#main-content">Asosiy mazmunga o‘tish</a>
       <Navigation />
-      <main>
-        <Routes>
-          <Route path="/" element={<><Hero /><HomeSections /></>} />
-          <Route path="/menu" element={<MenuPage />} />
-          <Route path="/cart" element={<CartPage />} />
-          <Route path="/delivery" element={<DeliveryPage />} />
-          <Route path="/reservation" element={<ReservationPage />} />
-          <Route path="*" element={<Page title="Sahifa topilmadi" description="Bu manzilda sahifa mavjud emas." />} />
-        </Routes>
+      <main id="main-content" tabIndex={-1}>
+        <Suspense fallback={<RoutePlaceholder />}>
+          <RouteContent>
+            <SiteErrorBoundary key={pathname}>
+              <Routes>
+                <Route path="/" element={<><Hero /><HomeSections /></>} />
+                <Route path="/menu" element={<MenuPage />} />
+                <Route path="/cart" element={<CartPage />} />
+                <Route path="/delivery" element={<DeliveryPage />} />
+                <Route path="/reservation" element={<ReservationPage />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </SiteErrorBoundary>
+          </RouteContent>
+        </Suspense>
       </main>
       <footer><Link className="brand-link" to="/"><Brand /></Link></footer>
     </MotionConfig>
@@ -75,9 +80,11 @@ function App() {
 }
 
 createRoot(document.getElementById('root')!).render(
-  <BrowserRouter>
-    <CartProvider key={testMenu ? 'preview' : 'live'} preview={Boolean(testMenu)}>
-      <App />
-    </CartProvider>
-  </BrowserRouter>,
+  <SiteErrorBoundary>
+    <BrowserRouter>
+      <CartProvider key={testMenu ? 'preview' : 'live'} preview={Boolean(testMenu)}>
+        <App />
+      </CartProvider>
+    </BrowserRouter>
+  </SiteErrorBoundary>,
 );

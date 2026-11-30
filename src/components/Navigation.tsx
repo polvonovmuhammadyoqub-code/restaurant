@@ -1,6 +1,6 @@
 import { CalendarDays, House, ShoppingBag, Utensils } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { restaurant } from '../config/restaurant';
 import { useCart } from '../features/cart/CartContext';
 import '../features/cart/cartBadge.css';
@@ -43,22 +43,23 @@ function CartIcon({ itemCount }: { itemCount: number }) {
 
 export function Navigation() {
   const { itemCount } = useCart();
+  const { pathname, hash } = useLocation();
   const cartLabel = itemCount ? `Savat, ${itemCount} ta taom` : 'Savat';
   return (
     <>
-      <motion.header className="header" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      <header className="header">
         <div className="header-inner">
           <Link className="brand-link" to="/" aria-label={`${restaurant.restaurantName} bosh sahifasi`}><Brand /></Link>
           <nav className="desktop-nav" aria-label="Asosiy navigatsiya">
             {desktop.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
-            <Link to="/#boglanish">Bog‘lanish</Link>
+            <Link to="/#boglanish" aria-current={pathname === '/' && hash === '#boglanish' ? 'location' : undefined}>Bog‘lanish</Link>
             <NavLink className="cart-link" to="/cart" aria-label={cartLabel}><CartIcon itemCount={itemCount} /></NavLink>
           </nav>
         </div>
-      </motion.header>
+      </header>
       <nav className="mobile-nav" aria-label="Mobil navigatsiya">
         {mobile.map(({ to, label, Icon }) => (
-          <NavLink key={to} to={to} end><Icon size={19} strokeWidth={1.5} />{label}</NavLink>
+          <NavLink key={to} to={to} end><Icon size={19} strokeWidth={1.5} aria-hidden="true" />{label}</NavLink>
         ))}
         <NavLink to="/cart" end aria-label={cartLabel}><CartIcon itemCount={itemCount} />Savat</NavLink>
       </nav>

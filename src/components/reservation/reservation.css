@@ -1,5 +1,5 @@
 .reserve-page {
-  width: min(100% - 32px, 1120px);
+  width: min(100% - var(--gutter) * 2, 1120px);
   margin-inline: auto;
   padding: 18px 0 clamp(48px, 8vw, 94px);
   min-height: 65svh;
@@ -13,14 +13,14 @@
   gap: 12px;
   padding: 24px 14px;
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--radius-card);
   text-align: center;
-  background: radial-gradient(ellipse at 50% 10%, #7753325c, transparent 73%), #15110e;
+  background: radial-gradient(ellipse at 50% 10%, #7753325c, transparent 73%), var(--surface);
 }
 .reserve-hero p {
   margin: 0;
   padding-inline-start: .36em;
-  color: #e3c687;
+  color: var(--gold-bright);
   font-size: .73rem;
   font-weight: 750;
   letter-spacing: .36em;
@@ -29,20 +29,21 @@
 .reserve-stage { max-width: 780px; margin: clamp(20px, 4vw, 38px) auto 0; }
 .reserve-progress {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   list-style: none;
   margin: 0 0 20px;
   padding: 0;
   border-bottom: 1px solid var(--line);
 }
 .reserve-progress li { padding: 0 0 10px; color: var(--muted); font-size: .8rem; }
-.reserve-progress li[aria-current='step'] { color: #e3c687; box-shadow: inset 0 -2px #d4b875; }
+.reserve-progress li[aria-current='step'] { color: var(--gold-bright); box-shadow: inset 0 -2px var(--gold-bright); }
 .reserve-stage h2 { margin-bottom: 16px; font-size: clamp(2.35rem, 6vw, 3.75rem); }
 .reserve-panel {
   padding: clamp(16px, 4vw, 33px);
   border: 1px solid var(--line);
-  border-radius: 15px;
-  background: #151411;
+  border-radius: var(--radius-card);
+  background: var(--surface);
   color-scheme: dark;
 }
 .reserve-form { display: grid; gap: 19px; }
@@ -58,9 +59,9 @@
   min-height: 48px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   color: #f5f1e8;
-  background: #10100e;
+  background: var(--surface-inset);
   font: inherit;
 }
 .reserve-field textarea { resize: vertical; }
@@ -72,15 +73,15 @@
   justify-items: center;
   width: fit-content;
   border: 1px solid var(--line);
-  border-radius: 9px;
-  background: #10100e;
+  border-radius: var(--radius-control);
+  background: var(--surface-inset);
   font-variant-numeric: tabular-nums;
 }
 .reserve-counter button, .reserve-slots button {
   min-height: 46px;
   border: 0;
-  border-radius: 8px;
-  color: #e3c687;
+  border-radius: var(--radius-control);
+  color: var(--gold-bright);
   background: transparent;
   font: inherit;
   cursor: pointer;
@@ -98,12 +99,12 @@
   font-variant-numeric: tabular-nums;
   transition: background-color .22s, color .22s, border-color .22s;
 }
-.reserve-slots button[aria-pressed='true'] { background: #d4b875; border-color: #d4b875; color: #18120a; font-weight: 750; }
+.reserve-slots button[aria-pressed='true'] { background: var(--gold-bright); border-color: var(--gold-bright); color: #18120a; font-weight: 750; }
 .reserve-slots button:active { scale: .97; }
 .reserve-error, .reserve-hint { margin: 0; font-size: .78rem; }
 .reserve-error { color: #f2ad99; }
 .reserve-actions { display: flex; flex-wrap: wrap; gap: 9px; justify-content: flex-end; padding-top: 16px; border-top: 1px solid var(--line); }
-.reserve-actions button { min-height: 47px; border-radius: 9px; font-family: inherit; cursor: pointer; }
+.reserve-actions button { min-height: 47px; border-radius: var(--radius-control); font-family: inherit; cursor: pointer; }
 .reserve-actions button:not(.button-primary) { color: inherit; background: transparent; margin-inline-end: auto; }
 .reserve-review { margin: 0 0 15px; }
 .reserve-review > div {
@@ -117,7 +118,7 @@
 .reserve-review > div:last-child { border-bottom: 0; }
 .reserve-review dt { color: var(--muted); }
 .reserve-review dd { margin: 0; text-align: end; white-space: pre-wrap; }
-.reserve-unavailable { margin: 0 0 18px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 9px; background: #282116; }
+.reserve-unavailable { margin: 0 0 18px; padding: 11px 13px; border: 1px solid var(--line); border-radius: var(--radius-control); background: #282116; }
 .reserve-unavailable p { margin: 0; font-size: .82rem; color: #e9d6ab; }
 .reserve-unavailable p + p { margin-top: 5px; color: var(--muted); }
 .reservation-contact-actions { justify-content: flex-start; margin-top: 10px; }

@@ -36,11 +36,12 @@
   max-height: min(88dvh, 860px);
   overflow: auto;
   overscroll-behavior: contain;
+  scroll-padding-block: 60px 80px;
   overflow-wrap: anywhere;
   scrollbar-width: thin;
   border: 1px solid var(--line);
-  border-radius: 18px;
-  background: #161511;
+  border-radius: var(--radius-card);
+  background: var(--surface);
   box-shadow: 0 24px 70px #0009;
   color-scheme: dark;
 }
@@ -107,7 +108,7 @@
 
 .dish-dialog-copy .dish-dialog-category {
   margin: 0 0 8px;
-  color: #d4b875;
+  color: var(--gold-bright);
   font-size: .77rem;
   font-weight: 700;
   letter-spacing: .06em;
@@ -123,7 +124,7 @@
   align-items: baseline;
   gap: 8px 14px;
   margin-top: 14px;
-  color: #e3c585;
+  color: var(--gold-bright);
   font-size: 1.2rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
@@ -143,16 +144,16 @@
   gap: clamp(8px, 2vw, 14px);
   padding: 14px clamp(16px, 4vw, 32px);
   border-top: 1px solid var(--line);
-  background: #161511;
+  background: var(--surface);
 }
 
 .dish-quantity {
   display: grid;
-  grid-template-columns: 42px minmax(28px, auto) 42px;
+  grid-template-columns: 44px minmax(26px, auto) 44px;
   align-items: center;
   color: #f5f1e8;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
 
 .dish-quantity button {
@@ -162,7 +163,7 @@
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 7px;
+  border-radius: calc(var(--radius-control) - 1px);
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -179,8 +180,8 @@
   gap: 8px;
   min-height: 46px;
   padding: 9px clamp(8px, 2vw, 16px);
-  border: 1px solid #d4b875;
-  border-radius: 8px;
+  border: 1px solid var(--gold-bright);
+  border-radius: var(--radius-control);
   background: var(--gold);
   color: #10100f;
   cursor: pointer;
@@ -195,7 +196,7 @@
   .dish-dialog-panel {
     width: 100%;
     max-height: 92dvh;
-    border-radius: 20px 20px 0 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
   }
   .dish-dialog-handle {
     position: absolute;

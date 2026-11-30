@@ -21,17 +21,17 @@ export function SplashScreen() {
     } catch {
       // The intro can still finish if storage is unavailable.
     }
-    const timer = window.setTimeout(() => setShow(false), 1050);
+    const timer = window.setTimeout(() => setShow(false), 620);
     return () => window.clearTimeout(timer);
   }, [show]);
 
   return (
     <AnimatePresence>
       {show && !reduceMotion && (
-        <motion.div className="splash" aria-hidden="true" exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.5 }}>
+        <motion.div className="splash" aria-hidden="true" exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.32 }}>
             <Brand />
-            <motion.div className="splash-line" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.8 }} />
+            <motion.div className="splash-line" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.44 }} />
           </motion.div>
         </motion.div>
       )}
