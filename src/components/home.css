@@ -51,7 +51,7 @@
 }
 
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.hero-actions > .button:not(.button-primary, .button-text) { border-color: #f5f1e861; }
+.hero-actions > .button:not(.button-primary, .button-text, .instagram-follow-link) { border-color: #f5f1e861; }
 
 .button.button-text {
   min-height: 44px;
@@ -71,6 +71,19 @@
   text-decoration-color: currentColor;
 }
 .hero-actions .button-text { padding-inline: 10px; }
+
+.instagram-follow-link {
+  border-color: #e3c68738;
+  background: #0e0d0bc7;
+  color: #f5f1e8;
+  white-space: nowrap;
+}
+.instagram-follow-link svg:first-child { color: var(--gold-bright); }
+.instagram-follow-link:hover,
+.instagram-follow-link:active:not(:disabled) {
+  border-color: #e3c68766;
+  background: #17140fdb;
+}
 
 .hero-scroll {
   position: absolute;
@@ -173,35 +186,48 @@
 .home-delivery h2 { font-size: clamp(3.15rem, 6.1vw, 6rem); }
 .home-delivery p:not(.home-eyebrow) { margin-top: 0; }
 
-.instagram-follow {
-  display: flex;
-  width: min(100% - 2 * var(--gutter), 1240px);
-  margin-inline: auto;
-  padding-block: clamp(16px, 2vw, 25px);
-  border-bottom: 1px solid var(--line);
-}
-
-.instagram-follow-link svg:first-child { color: var(--gold-bright); }
-
 @media (max-width: 700px) {
   .hero {
     align-items: center;
     min-height: calc(100svh - var(--bottom));
-    padding-top: calc(var(--header) + 37px);
-    padding-bottom: 66px;
+    padding-top: calc(var(--header) + 30px);
+    padding-bottom: 90px;
   }
   .hero::before { background: linear-gradient(180deg, #0a0908bb, #0a090851 28%, #0a0908c4 100%); }
   .hero-inner { text-align: center; }
-  .hero h1 { font-size: clamp(5.8rem, 21vw, 8rem); }
-  .hero h1 .hero-subtitle { margin-top: 20px; }
-  .hero p { margin: 19px auto 21px; }
-  .hero-actions { display: grid; gap: 8px; margin-inline: auto; }
-  .instagram-follow { justify-content: center; }
-  .hero-actions, .instagram-follow-link { width: min(100%, 248px); }
-  .hero-scroll { right: 50%; bottom: 13px; transform: translateX(50%); }
+  .hero h1 { font-size: clamp(5.55rem, 20vw, 7.7rem); }
+  .hero h1 .hero-subtitle { margin-top: 18px; }
+  .hero p { margin: 17px auto 19px; }
+  .hero-actions {
+    display: grid;
+    width: min(100%, 248px);
+    gap: 8px;
+    margin-inline: auto;
+  }
+  .hero-actions > .button { width: 100%; min-height: 46px; }
+  .hero-actions .button-text {
+    border: 1px solid transparent;
+    border-radius: 9px;
+    text-decoration: none;
+  }
+  .instagram-follow-link {
+    min-height: 46px;
+    border-radius: 9px;
+  }
+  .hero-scroll { right: 50%; bottom: 16px; transform: translateX(50%); }
   .home-menu, .home-delivery { grid-template-columns: minmax(0, 1fr); }
   .home-menu .food-video { grid-area: auto; min-height: 0; aspect-ratio: 5 / 4; }
   .home-menu-copy { grid-area: auto; }
   .home-reservation { min-height: 300px; }
   .home-delivery { gap: 18px; }
+}
+
+@media (max-width: 390px) and (max-height: 830px) {
+  .hero {
+    padding-top: calc(var(--header) + 22px);
+    padding-bottom: 82px;
+  }
+  .hero h1 { font-size: clamp(5rem, 18.5vw, 6.8rem); }
+  .hero h1 .hero-subtitle { margin-top: 15px; }
+  .hero p { margin-block: 14px 16px; }
 }
