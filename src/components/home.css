@@ -53,6 +53,18 @@
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .hero-actions > .button:not(.button-primary, .button-text, .instagram-follow-link) { border-color: #f5f1e861; }
 
+.hero-delivery-button {
+  border-color: #f5f1e861;
+  background: #0e0d0b80;
+  color: #f5f1e8;
+}
+
+.hero-delivery-button:hover,
+.hero-delivery-button:active:not(:disabled) {
+  border-color: #e3c68766;
+  background: #17140fdb;
+}
+
 .button.button-text {
   min-height: 44px;
   padding-inline: 0;
@@ -85,18 +97,31 @@
   background: #17140fdb;
 }
 
-.hero-scroll {
+.hero-feedback-link {
   position: absolute;
   right: max(var(--gutter), (100% - 1240px) / 2);
-  bottom: 26px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
+  bottom: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 16px;
   border: 1px solid #f5f1e840;
-  border-radius: 50%;
-  background: #0b0b0a42;
+  border-radius: 999px;
+  background: #0b0b0a66;
   color: #eee4d2;
+  font-size: .78rem;
+  font-weight: 650;
+  text-decoration: none;
+  backdrop-filter: blur(8px);
+}
+
+.hero-feedback-link:hover,
+.hero-feedback-link:active {
+  border-color: #e3c68766;
+  color: var(--gold-bright);
+  background: #17140fdb;
 }
 
 .video-carousel {
@@ -210,11 +235,20 @@
     border-radius: 9px;
     text-decoration: none;
   }
+  .hero-delivery-button {
+    min-height: 46px;
+    border-radius: 9px;
+  }
   .instagram-follow-link {
     min-height: 46px;
     border-radius: 9px;
   }
-  .hero-scroll { right: 50%; bottom: 16px; transform: translateX(50%); }
+  .hero-feedback-link {
+    right: 50%;
+    bottom: 16px;
+    transform: translateX(50%);
+    min-width: 190px;
+  }
   .home-menu, .home-delivery { grid-template-columns: minmax(0, 1fr); }
   .home-menu .food-video { grid-area: auto; min-height: 0; aspect-ratio: 5 / 4; }
   .home-menu-copy { grid-area: auto; }
