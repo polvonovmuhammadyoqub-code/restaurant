@@ -4,7 +4,9 @@ type NotificationPayload =
   | { kind: 'feedback'; name?: string; phone?: string; message: string }
   | ({ kind: 'reservation' } & ReservationDraft);
 
-export async function sendNotification(payload: NotificationPayload): Promise<boolean> {
+export type NotificationStatus = 'sent' | 'unavailable' | 'failed';
+
+export async function sendNotificationWithStatus(payload: NotificationPayload): Promise<NotificationStatus> {
   try {
     const response = await fetch('/api/telegram', {
       method: 'POST',
@@ -12,15 +14,39 @@ export async function sendNotification(payload: NotificationPayload): Promise<bo
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(12_000),
     });
-    if (!response.ok) return false;
-    const result: unknown = await response.json();
-    return Boolean(result && typeof result === 'object' && 'ok' in result && result.ok === true);
+
+    let result: unknown;
+    try {
+      result = await response.json();
+    } catch {
+      result = null;
+    }
+
+    if (response.ok) {
+      return Boolean(result && typeof result === 'object' && 'ok' in result && result.ok === true) ? 'sent' : 'failed';
+    }
+
+    if (
+      response.status === 503
+      && result
+      && typeof result === 'object'
+      && 'error' in result
+      && result.error === 'unavailable'
+    ) {
+      return 'unavailable';
+    }
+
+    return 'failed';
   } catch {
-    return false;
+    return 'failed';
   }
 }
 
+export async function sendNotification(payload: NotificationPayload): Promise<boolean> {
+  return (await sendNotificationWithStatus(payload)) === 'sent';
+}
+
 export async function submitReservation(draft: ReservationDraft): Promise<ReservationSubmission> {
-  const sent = await sendNotification({ kind: 'reservation', ...draft });
-  return { status: sent ? 'sent' : 'failed' };
+  const status = await sendNotificationWithStatus({ kind: 'reservation', ...draft });
+  return { status: status === 'sent' ? 'sent' : 'failed' };
 }
