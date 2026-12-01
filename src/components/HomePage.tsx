@@ -3,7 +3,6 @@ import { useReducedMotion } from 'framer-motion';
 import { FeedbackSection } from './FeedbackSection';
 import { Hero } from './Hero';
 import { HomeSections } from './HomeSections';
-import { InstagramFollow } from './InstagramFollow';
 import { SplashScreen } from './SplashScreen';
 
 const storageKey = 'sofra-intro';
@@ -36,9 +35,8 @@ export function HomePage() {
     <>
       {introActive && <SplashScreen onComplete={() => setIntroPending(false)} />}
       <Hero revealed={!introActive} />
-      <InstagramFollow />
-      <HomeSections />
       <FeedbackSection />
+      <HomeSections />
     </>
   );
 }
