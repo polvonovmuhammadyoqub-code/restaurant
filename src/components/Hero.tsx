@@ -3,6 +3,7 @@ import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { heroVideos } from '../config/media';
 import { restaurant, restaurantPhoneHref } from '../config/restaurant';
+import { InstagramFollow } from './InstagramFollow';
 import { VideoCarousel } from './VideoCarousel';
 import './home.css';
 
@@ -49,9 +50,10 @@ export function Hero({ revealed }: { revealed: boolean }) {
               Yetkazib berish <Phone size={16} aria-hidden="true" />
             </motion.a>
           )}
+          <InstagramFollow variants={variants} />
         </div>
       </motion.div>
-      <a className="hero-scroll" href="#menyu" aria-label="Menyu bo‘limiga o‘tish"><ArrowDown size={19} aria-hidden="true" /></a>
+      <a className="hero-scroll" href="#feedback-title" aria-label="Fikr va mulohazalar bo‘limiga o‘tish"><ArrowDown size={19} aria-hidden="true" /></a>
     </section>
   );
 }
