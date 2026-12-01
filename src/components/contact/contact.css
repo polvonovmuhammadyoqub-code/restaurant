@@ -20,11 +20,6 @@
   color: #d4b875;
 }
 
-.hero .contact-links {
-  justify-content: center;
-  margin-top: 14px;
-}
-
 .reservation-contact-actions a {
   padding: 8px 13px;
   border: 1px solid var(--line);

@@ -1,0 +1,22 @@
+.delivery-contact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px 28px;
+  max-width: 810px;
+  margin: 0 auto clamp(30px, 5vw, 56px);
+  padding: clamp(20px, 4vw, 34px);
+  border-radius: var(--radius-card);
+  background: radial-gradient(ellipse at 0 0, #33271a75, transparent 64%), var(--surface);
+}
+
+.delivery-contact h2 { font-size: clamp(2.1rem, 5vw, 3rem); }
+.delivery-contact p { margin: 10px 0 0; }
+.delivery-contact-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.delivery-contact-actions .button { text-align: center; }
+.delivery-contact-actions .button svg { flex: none; }
+
+@media (max-width: 600px) {
+  .delivery-contact-actions { display: grid; width: 100%; }
+}

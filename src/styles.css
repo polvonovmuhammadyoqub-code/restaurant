@@ -162,8 +162,10 @@ main:focus { outline: none; }
 .site-message p { margin: 14px 0 22px; }
 .site-message .site-message-brand { color: var(--gold-bright); font-size: .78rem; font-weight: 750; letter-spacing: .25em; }
 .splash { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; background: #0b0b0a; pointer-events: none; }
-.splash .brand { font-size: 4rem; }
-.splash-line { height: 1px; margin-top: 18px; background: var(--gold); }
+.splash-signature { display: grid; justify-items: center; }
+.splash-wordmark { font: 500 clamp(4.25rem, 12vw, 6.25rem) / .82 var(--serif); letter-spacing: .07em; }
+.splash-subtitle { margin-top: 15px; color: var(--gold-bright); font-size: .7rem; font-weight: 650; letter-spacing: .43em; }
+.splash-line { width: 44px; height: 1px; margin-top: 20px; background: var(--gold); }
 
 @media (max-width: 700px) {
   :root { --header-height: 60px; }

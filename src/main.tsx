@@ -5,12 +5,10 @@ import { MotionConfig } from 'framer-motion';
 import '@fontsource-variable/cormorant-garamond';
 import '@fontsource-variable/manrope';
 import { Navigation } from './components/Navigation';
-import { Hero } from './components/Hero';
-import { HomeSections } from './components/HomeSections';
+import { HomePage } from './components/HomePage';
 import { NotFound } from './components/site/NotFound';
 import { SiteErrorBoundary } from './components/site/SiteErrorBoundary';
 import { SiteFooter } from './components/site/SiteFooter';
-import { SplashScreen } from './components/SplashScreen';
 import { testMenu } from './data/menu';
 import { CartProvider } from './features/cart/CartContext';
 import './styles.css';
@@ -56,7 +54,6 @@ function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      {pathname === '/' && <SplashScreen />}
       <a className="skip-link" href="#main-content">Asosiy mazmunga o‘tish</a>
       <Navigation />
       <main id="main-content" tabIndex={-1}>
@@ -64,7 +61,7 @@ function App() {
           <RouteContent>
             <SiteErrorBoundary key={pathname}>
               <Routes>
-                <Route path="/" element={<><Hero /><HomeSections /></>} />
+                <Route path="/" element={<HomePage />} />
                 <Route path="/menu" element={<MenuPage />} />
                 <Route path="/cart" element={<CartPage />} />
                 <Route path="/delivery" element={<DeliveryPage />} />
