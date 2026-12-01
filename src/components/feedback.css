@@ -5,7 +5,7 @@
   gap: clamp(26px, 6vw, 90px);
   width: min(100% - 2 * var(--gutter), 1120px);
   margin-inline: auto;
-  padding: clamp(30px, 6vw, 72px) 0 clamp(62px, 10vw, 132px);
+  padding: clamp(34px, 5vw, 64px) 0 clamp(54px, 8vw, 104px);
   border-top: 1px solid var(--line);
 }
 
@@ -91,12 +91,22 @@
 
 .feedback-actions button:disabled { opacity: .65; cursor: wait; }
 .feedback-status[data-status='success'] { color: #e5d1a1; }
+.feedback-status[data-status='unavailable'] { color: #d9c8a9; }
 
 @media (max-width: 730px) {
-  .feedback-section { grid-template-columns: minmax(0, 1fr); }
-  .feedback-intro h2 { max-width: none; }
+  .feedback-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding: 34px 0 58px;
+  }
+  .feedback-intro h2 {
+    max-width: none;
+    font-size: clamp(2.2rem, 9vw, 2.75rem);
+  }
+  .feedback-intro p { margin-top: 10px; }
 }
 
 @media (max-width: 480px) {
   .feedback-identity { grid-template-columns: minmax(0, 1fr); }
+  .feedback-section { padding-top: 30px; }
 }
