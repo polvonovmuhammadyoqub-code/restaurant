@@ -1,6 +1,6 @@
 import { Send } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
-import { sendNotification } from '../lib/notifications';
+import { sendNotificationWithStatus } from '../lib/notifications';
 import { formatOrderPhone, normalizeOrderPhone } from '../lib/orderPhone';
 import './feedback.css';
 
@@ -11,7 +11,7 @@ type FeedbackFields = {
 };
 
 type FeedbackErrors = Partial<Record<'phone' | 'message', string>>;
-type SubmissionState = 'idle' | 'sending' | 'success' | 'failure';
+type SubmissionState = 'idle' | 'sending' | 'success' | 'failure' | 'unavailable';
 
 const emptyFields: FeedbackFields = { name: '', phone: '', message: '' };
 const minMessageLength = 10;
@@ -28,7 +28,7 @@ export function FeedbackSection() {
     if (field !== 'name' && errors[field]) {
       setErrors((current) => ({ ...current, [field]: undefined }));
     }
-    if (status === 'success' || status === 'failure') setStatus('idle');
+    if (status !== 'idle' && status !== 'sending') setStatus('idle');
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -58,15 +58,17 @@ export function FeedbackSection() {
     inFlight.current = true;
     setStatus('sending');
     try {
-      const sent = await sendNotification({
+      const result = await sendNotificationWithStatus({
         kind: 'feedback',
         name: name || undefined,
         phone: normalizedPhone ?? undefined,
         message,
       });
-      if (sent) {
+      if (result === 'sent') {
         setFields(emptyFields);
         setStatus('success');
+      } else if (result === 'unavailable') {
+        setStatus('unavailable');
       } else {
         setStatus('failure');
       }
@@ -81,8 +83,8 @@ export function FeedbackSection() {
   return (
     <section className="feedback-section" aria-labelledby="feedback-title">
       <div className="feedback-intro">
-        <h2 id="feedback-title">Fikr va shikoyatlar</h2>
-        <p>Taklif, fikr yoki shikoyatingizni bizga yuboring.</p>
+        <h2 id="feedback-title">Fikr va mulohazalar</h2>
+        <p>Fikr, taklif yoki shikoyatingizni bizga yuboring.</p>
       </div>
 
       <form className="feedback-form" onSubmit={submit} aria-busy={sending} noValidate>
@@ -139,6 +141,7 @@ export function FeedbackSection() {
           </button>
           <p className="feedback-status" data-status={status} role="status">
             {status === 'success' && 'Rahmat. Xabaringiz yuborildi.'}
+            {status === 'unavailable' && 'Xabar yuborish xizmati hozircha ulanmagan.'}
             {status === 'failure' && 'Xabar yuborilmadi. Iltimos, qayta urinib ko‘ring.'}
           </p>
         </div>
