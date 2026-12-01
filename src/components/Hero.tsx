@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowRight, Phone } from 'lucide-react';
+import { ArrowDown, ArrowRight, MessageSquareText, Phone } from 'lucide-react';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { heroVideos } from '../config/media';
@@ -43,17 +43,21 @@ export function Hero({ revealed }: { revealed: boolean }) {
           {restaurantPhoneHref && (
             <motion.a
               variants={variants}
-              className="button button-text"
+              className="button hero-delivery-button"
               href={restaurantPhoneHref}
               aria-label="Yetkazib berish uchun qo‘ng‘iroq qilish"
             >
-              Yetkazib berish <Phone size={16} aria-hidden="true" />
+              Yetkazib berish <Phone size={17} aria-hidden="true" />
             </motion.a>
           )}
           <InstagramFollow variants={variants} />
         </div>
       </motion.div>
-      <a className="hero-scroll" href="#feedback-title" aria-label="Fikr va mulohazalar bo‘limiga o‘tish"><ArrowDown size={19} aria-hidden="true" /></a>
+      <a className="hero-feedback-link" href="#feedback-title" aria-label="Fikr va mulohazalar bo‘limiga o‘tish">
+        <MessageSquareText size={17} aria-hidden="true" />
+        <span>Fikr va mulohazalar</span>
+        <ArrowDown size={16} aria-hidden="true" />
+      </a>
     </section>
   );
 }
