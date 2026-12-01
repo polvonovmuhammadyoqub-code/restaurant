@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
+import { FeedbackSection } from './FeedbackSection';
 import { Hero } from './Hero';
 import { HomeSections } from './HomeSections';
 import { InstagramFollow } from './InstagramFollow';
@@ -37,6 +38,7 @@ export function HomePage() {
       <Hero revealed={!introActive} />
       <InstagramFollow />
       <HomeSections />
+      <FeedbackSection />
     </>
   );
 }

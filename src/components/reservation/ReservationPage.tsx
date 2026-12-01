@@ -4,6 +4,7 @@ import { reservationConfig } from '../../config/reservation';
 import { restaurant } from '../../config/restaurant';
 import { nextReservationDate } from '../../lib/reservation';
 import type { ReservationDraft } from '../../types/reservation';
+import { ReservationCall } from './ReservationCall';
 import { ReservationForm } from './ReservationForm';
 import { ReservationReview } from './ReservationReview';
 import './reservation.css';
@@ -36,6 +37,7 @@ export function ReservationPage() {
         <p>{restaurant.restaurantName}</p>
         <h1 id="reservation-title">Stol band qilish</h1>
       </header>
+      <ReservationCall />
       <section className="reserve-stage" aria-labelledby="reservation-step">
         <ol className="reserve-progress" aria-label="Band qilish bosqichlari">
           <li aria-current={!review ? 'step' : undefined}>Tashrif ma’lumotlari</li>

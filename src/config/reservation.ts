@@ -1,4 +1,4 @@
-import type { ReservationHall } from '../types/reservation';
+import type { ReservationHall } from '../types/reservation.ts';
 
 export const reservationConfig: {
   minGuests: number;

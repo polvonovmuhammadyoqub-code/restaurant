@@ -26,6 +26,23 @@
   letter-spacing: .36em;
 }
 .reserve-hero h1 { font-size: clamp(3.35rem, 10vw, 7.3rem); }
+.reserve-call {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  max-width: 780px;
+  margin: clamp(20px, 3vw, 32px) auto 0;
+  padding: 14px clamp(12px, 3vw, 22px);
+  border: 1px solid var(--reserve-rule);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.reserve-call strong { display: block; color: #f5f1e8; font-size: .88rem; }
+.reserve-call p { margin: 4px 0 0; color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.reserve-call .button { gap: 8px; padding-inline: 12px; }
+.reserve-call .button svg { flex: none; color: var(--gold-bright); }
 .reserve-stage { max-width: 780px; margin: clamp(26px, 5vw, 52px) auto 0; }
 .reserve-progress {
   display: flex;
@@ -119,6 +136,7 @@
 .reserve-actions { display: flex; flex-wrap: wrap; gap: 9px; justify-content: flex-end; padding-top: 18px; border-top: 1px solid var(--reserve-rule); }
 .reserve-actions button { min-height: 47px; border-radius: var(--radius-control); font-family: inherit; cursor: pointer; }
 .reserve-actions button:not(.button-primary) { color: inherit; background: transparent; margin-inline-end: auto; }
+.reserve-actions button:disabled { opacity: .55; cursor: not-allowed; }
 .reserve-review-visit {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -143,10 +161,20 @@
 .reserve-review > div:last-child { border-bottom: 0; }
 .reserve-review dt { color: var(--muted); }
 .reserve-review dd { margin: 0; text-align: end; white-space: pre-wrap; }
-.reserve-unavailable { margin: 0 0 18px; padding: 11px 13px; border: 1px solid var(--line); border-radius: var(--radius-control); background: #282116; }
-.reserve-unavailable p { margin: 0; font-size: .82rem; color: #e9d6ab; }
-.reserve-unavailable p + p { margin-top: 5px; color: var(--muted); }
-.reservation-contact-actions { justify-content: flex-start; margin-top: 10px; }
+.reserve-notice {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: #282116;
+  color: #f5f1e8;
+  font-size: .86rem;
+}
+.reserve-notice-success { display: flex; align-items: flex-start; gap: 10px; }
+.reserve-notice-success svg { flex: none; color: var(--gold-bright); }
+.reserve-notice-success p { margin: 3px 0 0; }
+.reserve-notice-error { color: #f2ad99; }
+.reserve-panel .reserve-call { margin: 0 0 17px; background: var(--surface-inset); }
 
 @media (max-width: 520px) {
   .reserve-fields { grid-template-columns: minmax(0, 1fr); }

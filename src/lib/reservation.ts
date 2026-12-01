@@ -1,5 +1,5 @@
 import { reservationConfig } from '../config/reservation.ts';
-import type { ReservationDraft, ReservationErrors, ReservationSubmission } from '../types/reservation.ts';
+import type { ReservationDraft, ReservationErrors } from '../types/reservation.ts';
 import { normalizeOrderPhone } from './orderPhone.ts';
 
 function twoDigits(value: number): string {
@@ -73,7 +73,3 @@ export function validateReservation(draft: ReservationDraft, now = new Date()): 
 
   return errors;
 }
-
-export const submitReservation: (draft: ReservationDraft) => Promise<ReservationSubmission> = async () => ({
-  status: 'unavailable',
-});

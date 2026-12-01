@@ -18,6 +18,7 @@ npm run lint
 npm run test:oddmenu
 npm run test:order
 npm run test:reservation
+npm run test:telegram
 npm run build
 npm run preview
 ```
@@ -26,7 +27,20 @@ npm run preview
 
 Add confirmed phone, Instagram, Telegram, WhatsApp, address, working hours, and map details in [restaurant.ts](src/config/restaurant.ts). Use full HTTPS URLs for social and map links. For map coordinates, supply a verified latitude and longitude as `{ lat, lng }`. Leave missing details as `null`. The official SOFRA menu may also supply verified restaurant details.
 
-Set delivery and pickup options, fees, and the pickup location in [order.ts](src/config/order.ts). The enabled flags control which drafts a visitor can prepare. Set `deliveryConfirmed` or `pickupConfirmed` only when the restaurant verifies that service. Configure guest limits, the schedule, and available halls in [reservation.ts](src/config/reservation.ts). A receiving integration is required to accept orders and reservations online.
+Set delivery and pickup options, fees, and the pickup location in [order.ts](src/config/order.ts). The enabled flags control which drafts a visitor can prepare. Set `deliveryConfirmed` or `pickupConfirmed` only when the restaurant verifies that service. Configure guest limits, the schedule, and available halls in [reservation.ts](src/config/reservation.ts). Checkout still prepares local drafts. Reservation requests are sent using the Telegram setup below, and the restaurant handles confirmation separately.
+
+## Telegram notifications
+
+The Vercel function at `POST /api/telegram` forwards homepage feedback and reservation requests to a single configured Telegram chat. Names, phone numbers and messages entered on those forms are shared with that recipient. The forms report success after Telegram acknowledges delivery of the request.
+
+1. Create the bot in Telegram through **@BotFather**.
+2. Have the intended recipient **@mupolvonov** open the bot, press **Start**, and send it a message.
+3. In trusted bot tooling, call Telegram Bot API's `getUpdates` and read the recipient's `message.chat.id` from the private exchange. Use that numeric chat ID for direct notifications.
+4. In the Vercel project, add **`TELEGRAM_BOT_TOKEN`** and **`TELEGRAM_CHAT_ID`** under **Settings → Environment Variables** for the intended deployment environments. Use the bot token from BotFather and the chat ID from the previous step. Redeploy after adding them.
+
+Treat the bot token as a server-only secret. Store both values in Vercel settings, and keep them out of source control, screenshots, and build logs. The `VITE_` prefix exposes variables to the browser, so use the names above without that prefix.
+
+`npm run test:telegram` mocks Telegram and uses dummy credentials. The standalone Vite dev and preview servers serve the frontend. Use the Vercel runtime to exercise the deployed function.
 
 ## Menu import
 
@@ -83,7 +97,7 @@ VITE_USE_LOCAL_RESTAURANT_VIDEOS=1
 
 ## Deployment
 
-Publish the `dist/` directory produced by `npm run build`. The [Vercel config](vercel.json) serves existing files and rewrites direct visits to `/menu`, `/cart`, `/delivery`, and `/reservation` to the app. Unknown extensionless paths use the app’s 404 screen with a 404 response. On other static hosts, configure the same fallback for these routes and serve static assets normally.
+Deploy the repository to Vercel so it can build `dist/` and include the function from `api/`. The [Vercel config](vercel.json) serves existing files and rewrites direct visits to `/menu`, `/cart`, `/delivery`, and `/reservation` to the app. Unknown extensionless paths use the app’s 404 screen with a 404 response. A static-only host also needs an equivalent `/api/telegram` handler to receive form submissions.
 
 Vite may report `MODULE_LEVEL_DIRECTIVE` for dependency-level `use client` directives. These directives are for React Server Components, and this app renders in the browser.
 

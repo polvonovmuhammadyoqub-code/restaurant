@@ -1,0 +1,102 @@
+.feedback-section {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  align-items: start;
+  gap: clamp(26px, 6vw, 90px);
+  width: min(100% - 2 * var(--gutter), 1120px);
+  margin-inline: auto;
+  padding: clamp(30px, 6vw, 72px) 0 clamp(62px, 10vw, 132px);
+  border-top: 1px solid var(--line);
+}
+
+.feedback-intro h2 {
+  max-width: 11ch;
+  font-size: clamp(3rem, 6vw, 6rem);
+  line-height: .94;
+  letter-spacing: -.03em;
+}
+
+.feedback-intro p {
+  max-width: 30ch;
+  margin: 16px 0 0;
+}
+
+.feedback-form {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  color-scheme: dark;
+}
+
+.feedback-identity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.feedback-field {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 8px;
+}
+
+.feedback-field label {
+  color: #eee2cc;
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.feedback-field label span {
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 500;
+}
+
+.feedback-field input,
+.feedback-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: #f5f1e8;
+  background: var(--surface-inset);
+  font: inherit;
+}
+
+.feedback-field textarea { min-height: 132px; resize: vertical; }
+.feedback-field [aria-invalid='true'] { border-color: #e0907a; }
+
+.feedback-field .feedback-error,
+.feedback-actions .feedback-status {
+  margin: 0;
+  color: #f2ad99;
+  font-size: .82rem;
+}
+
+.feedback-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.feedback-actions button {
+  min-height: 46px;
+  cursor: pointer;
+  scroll-margin-block-end: calc(var(--bottom) + 12px);
+}
+
+.feedback-actions button:disabled { opacity: .65; cursor: wait; }
+.feedback-status[data-status='success'] { color: #e5d1a1; }
+
+@media (max-width: 730px) {
+  .feedback-section { grid-template-columns: minmax(0, 1fr); }
+  .feedback-intro h2 { max-width: none; }
+}
+
+@media (max-width: 480px) {
+  .feedback-identity { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { reservationConfig } from '../src/config/reservation.ts';
+import { submitReservation } from '../src/lib/notifications.ts';
 import {
   getReservationSlots,
   localDateString,
   nextReservationDate,
-  submitReservation,
   validateReservation,
 } from '../src/lib/reservation.ts';
 import type { ReservationDraft } from '../src/types/reservation.ts';
@@ -47,7 +47,21 @@ test('validates identity, guest count, date, slot, and optional configured hall'
   assert.ok(validateReservation({ ...draft, time: '14:00' }, now).time);
 });
 
-test('does not claim a reservation was sent while submission is unavailable', async () => {
-  assert.equal(reservationConfig.scheduleConfirmed, false);
-  assert.deepEqual(await submitReservation(draft), { status: 'unavailable' });
+test('submits the reviewed request and requires the server acknowledgement', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (path: string, request: RequestInit) => {
+    assert.equal(path, '/api/telegram');
+    assert.equal(request.method, 'POST');
+    assert.deepEqual(JSON.parse(String(request.body)), { kind: 'reservation', ...draft });
+    return Response.json({ ok: true });
+  });
+  assert.deepEqual(await submitReservation(draft), { status: 'sent' });
+});
+
+test('reports a failed request when the server does not acknowledge it', async (t) => {
+  const attempted = t.mock.method(globalThis, 'fetch', async () => Response.json({ ok: false }, { status: 503 }));
+  assert.deepEqual(await submitReservation(draft), { status: 'failed' });
+  attempted.mock.mockImplementation(async () => new Response('<html></html>'));
+  assert.deepEqual(await submitReservation(draft), { status: 'failed' });
+  attempted.mock.mockImplementation(async () => { throw new Error('Network disconnected'); });
+  assert.deepEqual(await submitReservation(draft), { status: 'failed' });
 });

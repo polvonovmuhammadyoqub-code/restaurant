@@ -16,5 +16,5 @@ export type ReservationDraft = {
 export type ReservationErrors = Partial<Record<keyof ReservationDraft, string>>;
 
 export type ReservationSubmission = {
-  status: 'unavailable';
+  status: 'sent' | 'failed';
 };
