@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { VideoSlide } from '../config/media';
 import './video-carousel.css';
 
@@ -100,7 +100,11 @@ function VideoLayer({ src, playing, preload, drawn, shown, incoming, onStatus, o
   );
 }
 
-export function VideoCarousel({ slides, hero = false }: { slides: readonly VideoSlide[]; hero?: boolean }) {
+export function VideoCarousel({ slides, hero = false, fallback }: {
+  slides: readonly VideoSlide[];
+  hero?: boolean;
+  fallback?: ReactNode;
+}) {
   const container = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState(() => {
     const visible = hero || typeof IntersectionObserver === 'undefined';
@@ -232,7 +236,7 @@ export function VideoCarousel({ slides, hero = false }: { slides: readonly Video
         />
       )}
       {!hero && !hasPoster && !(showClips && (currentDrawn || incomingDrawn)) && (
-        <span className="video-placeholder">Video tez orada qo‘shiladi</span>
+        (fallback ?? <span className="video-placeholder">Video tez orada qo‘shiladi</span>)
       )}
       {showClips && layers.map(({ src, incoming }) => (
         <VideoLayer

@@ -26,7 +26,7 @@ npm run preview
 
 Add confirmed phone, Instagram, Telegram, WhatsApp, address, working hours, and map details in [restaurant.ts](src/config/restaurant.ts). Use full HTTPS URLs for social and map links. For map coordinates, supply a verified latitude and longitude as `{ lat, lng }`. Leave missing details as `null`. The official SOFRA menu may also supply verified restaurant details.
 
-Set delivery and pickup availability, fees, and the pickup location in [order.ts](src/config/order.ts). Configure the guest limits, schedule, and any available halls in [reservation.ts](src/config/reservation.ts). Order and reservation forms currently prepare local drafts. A receiving integration is required to accept them online.
+Set delivery and pickup options, fees, and the pickup location in [order.ts](src/config/order.ts). The enabled flags control which drafts a visitor can prepare. Set `deliveryConfirmed` or `pickupConfirmed` only when the restaurant verifies that service. Configure guest limits, the schedule, and available halls in [reservation.ts](src/config/reservation.ts). A receiving integration is required to accept orders and reservations online.
 
 ## Menu import
 

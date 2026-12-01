@@ -1,39 +1,57 @@
-import { ArrowUpRight, CalendarDays, Truck } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { ArrowRight } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { foodVideos } from '../config/media';
+import { orderConfig } from '../config/order';
 import { restaurant } from '../config/restaurant';
-import { ContactSection } from './contact/ContactSection';
 import { ease } from './Hero';
 import { VideoCarousel } from './VideoCarousel';
 
-function SectionHeading({ title, children }: { title: string; children: string }) {
-  return <><h2>{title}</h2><p>{children}</p></>;
-}
-
 export function HomeSections() {
+  const reducedMotion = useReducedMotion();
+  const deliveryConfirmed = orderConfig.deliveryEnabled && orderConfig.deliveryConfirmed;
+  const reveal = {
+    initial: reducedMotion ? false as const : { opacity: 0, y: 8 },
+    whileInView: { opacity: 1, y: 0 },
+    viewport: { once: true },
+    transition: { duration: reducedMotion ? 0 : 0.45, ease },
+  };
+
   return (
     <div className="home-sections">
-      <motion.section className="feature" id="menyu" tabIndex={-1} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.5, ease }}>
-        <div className="feature-copy">
-          <SectionHeading title={`${restaurant.restaurantName} menyusi`}>Taomlar va ichimliklar bilan tanishing.</SectionHeading>
-          <Link className="button" to="/menu">Menyuni ochish <ArrowUpRight size={16} /></Link>
+      <motion.section className="home-menu" id="menyu" tabIndex={-1} aria-labelledby="home-menu-title" {...reveal}>
+        <VideoCarousel
+          slides={foodVideos}
+          fallback={<div className="home-media-still" aria-hidden="true"><span>{restaurant.restaurantName}</span></div>}
+        />
+        <div className="home-menu-copy">
+          <p className="home-eyebrow">Menyu</p>
+          <h2 id="home-menu-title">{restaurant.restaurantName} ta’mlari</h2>
+          <p>Taomlar va ichimliklar bilan tanishing.</p>
+          <Link className="button button-text" to="/menu">Menyuni ochish <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>
-        <VideoCarousel slides={foodVideos} />
       </motion.section>
-      <motion.div className="service-grid" initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.7, ease }}>
-        <section>
-          <CalendarDays size={24} strokeWidth={1.4} />
-          <SectionHeading title="Stol band qilish">Tashrifingiz uchun sana, vaqt va mehmonlar sonini belgilang.</SectionHeading>
-          <Link className="button" to="/reservation">Band qilish <ArrowUpRight size={16} /></Link>
-        </section>
-        <section>
-          <Truck size={24} strokeWidth={1.4} />
-          <SectionHeading title="Yetkazib berish">Buyurtma berish imkoniyati tez orada ochiladi.</SectionHeading>
-          <Link className="button" to="/delivery">Yetkazib berish <ArrowUpRight size={16} /></Link>
-        </section>
-      </motion.div>
-      <ContactSection />
+
+      <motion.section className="home-reservation" aria-labelledby="home-reservation-title" {...reveal}>
+        <div className="home-reservation-copy">
+          <p className="home-eyebrow">Stol band qilish</p>
+          <h2 id="home-reservation-title">Tashrifingizni rejalashtiring</h2>
+          <p>Sana, vaqt va mehmonlar sonini tanlab, so‘rov tayyorlang.</p>
+          <Link className="button" to="/reservation">Stol band qilish <ArrowRight size={17} aria-hidden="true" /></Link>
+        </div>
+      </motion.section>
+
+      <motion.section className="home-delivery" aria-labelledby="home-delivery-title" {...reveal}>
+        <div>
+          <p className="home-eyebrow">Buyurtma</p>
+          <h2 id="home-delivery-title">{deliveryConfirmed ? 'Yetkazib berish' : 'Yetkazib berish imkoniyati'}</h2>
+        </div>
+        <div className="home-delivery-copy">
+          <p>{deliveryConfirmed ? 'Yetkazib berish uchun buyurtmangizni tayyorlang.' :
+            'Yetkazib berish va olib ketish tafsilotlarini ko‘ring.'}</p>
+          <Link className="button button-text" to="/delivery">Buyurtma sahifasini ochish <ArrowRight size={17} aria-hidden="true" /></Link>
+        </div>
+      </motion.section>
     </div>
   );
 }

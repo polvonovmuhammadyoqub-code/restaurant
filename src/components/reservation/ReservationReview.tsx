@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, CalendarDays, Clock3, Users } from 'lucide-react';
 import { reservationConfig } from '../../config/reservation';
 import { formatOrderPhone } from '../../lib/orderPhone';
 import { submitReservation } from '../../lib/reservation';
@@ -11,18 +11,27 @@ const dateFormat = new Intl.DateTimeFormat('uz-Latn-UZ', { dateStyle: 'long' });
 export function ReservationReview({ draft, onEdit }: { draft: ReservationDraft; onEdit: () => void }) {
   const [status, setStatus] = useState<ReservationSubmission['status'] | null>(null);
   const hall = reservationConfig.halls.find(({ id }) => id === draft.hallId);
+  const visit = [
+    { label: 'Sana', value: dateFormat.format(new Date(`${draft.date}T12:00:00`)), Icon: CalendarDays },
+    { label: 'Vaqt', value: reservationConfig.scheduleConfirmed ? draft.time : `${draft.time} (namuna)`, Icon: Clock3 },
+    { label: 'Mehmonlar soni', value: String(draft.guests), Icon: Users },
+  ];
   const details = [
     { label: 'Ism', value: draft.name },
     { label: 'Telefon', value: formatOrderPhone(draft.phone) },
-    { label: 'Mehmonlar soni', value: String(draft.guests) },
-    { label: 'Sana', value: dateFormat.format(new Date(`${draft.date}T12:00:00`)) },
-    { label: 'Vaqt', value: reservationConfig.scheduleConfirmed ? draft.time : `${draft.time} (namuna)` },
     { label: 'Zal', value: hall?.name },
     { label: 'Qo‘shimcha izoh', value: draft.note },
   ].filter(({ value }) => Boolean(value));
 
   return (
     <>
+      <dl className="reserve-review-visit">
+        {visit.map(({ label, value, Icon }) => (
+          <div key={label}>
+            <dt><Icon size={16} aria-hidden="true" />{label}</dt><dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
       <dl className="reserve-review">
         {details.map(({ label, value }) => (
           <div key={label}><dt>{label}</dt><dd>{value}</dd></div>

@@ -14,6 +14,10 @@
   background: transparent;
 }
 
+@media (min-width: 701px) {
+  html.dish-dialog-open { scrollbar-gutter: stable; }
+}
+
 .dish-dialog[open] {
   display: grid;
   place-items: center;
@@ -34,9 +38,9 @@
   position: relative;
   width: min(100%, 600px);
   max-height: min(88dvh, 860px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  scroll-padding-block: 60px 80px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
   overflow-wrap: anywhere;
   scrollbar-width: thin;
   border: 1px solid var(--line);
@@ -47,8 +51,10 @@
 }
 
 .dish-dialog-tools {
-  position: sticky;
+  position: absolute;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 2;
   height: 0;
 }
@@ -75,9 +81,19 @@
 
 .dish-dialog-close:hover { background: #28241b; }
 
+.dish-dialog-content {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
 .dish-dialog-media {
-  height: clamp(140px, 32dvh, 300px);
+  height: clamp(168px, 38dvh, 330px);
   overflow: hidden;
+}
+
+.dish-dialog-panel[data-has-image='false'] .dish-dialog-media {
+  height: clamp(82px, 20dvh, 148px);
 }
 
 .dish-dialog-media .menu-media {
@@ -108,24 +124,26 @@
 
 .dish-dialog-copy .dish-dialog-category {
   margin: 0 0 8px;
-  color: var(--gold-bright);
-  font-size: .77rem;
+  color: #c6bcad;
+  font-size: .72rem;
   font-weight: 700;
-  letter-spacing: .06em;
+  letter-spacing: .09em;
+  text-transform: uppercase;
 }
 
 .dish-dialog-copy .dish-dialog-weight {
   font-variant-numeric: tabular-nums;
 }
 
-.dish-dialog-copy .dish-dialog-price {
+.dish-dialog-price {
   display: flex;
+  grid-column: 1 / -1;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 8px 14px;
-  margin-top: 14px;
-  color: var(--gold-bright);
-  font-size: 1.2rem;
+  margin: 0;
+  color: #f5f1e8;
+  font-size: 1.12rem;
   font-weight: 750;
   font-variant-numeric: tabular-nums;
 }
@@ -137,13 +155,11 @@
 }
 
 .dish-dialog-actions {
-  position: sticky;
-  bottom: 0;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: clamp(8px, 2vw, 14px);
   padding: 14px clamp(16px, 4vw, 32px);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid #f5f1e81b;
   background: var(--surface);
 }
 
@@ -190,13 +206,33 @@
 
 .dish-dialog-add:hover { background: #d9bd7d; }
 
+@media (min-width: 761px) {
+  .dish-dialog-panel[data-has-image='true'] {
+    width: min(100%, 970px);
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    min-height: min(470px, 82dvh);
+  }
+  .dish-dialog-panel[data-has-image='true'] .dish-dialog-content { display: contents; }
+  .dish-dialog-panel[data-has-image='true'] .dish-dialog-media {
+    grid-row: 1 / -1;
+    height: 100%;
+    min-height: 0;
+  }
+  .dish-dialog-panel[data-has-image='true'] .dish-dialog-copy {
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding-block-start: clamp(50px, 8vh, 80px);
+  }
+  .dish-dialog-panel[data-has-image='true'] .dish-dialog-copy h2 { font-size: clamp(2.7rem, 4vw, 4rem); }
+}
+
 @media (max-width: 700px) {
   .dish-dialog { padding: 0; }
   .dish-dialog[open] { align-items: end; }
   .dish-dialog-panel {
     width: 100%;
     max-height: 92dvh;
-    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    border-radius: 22px 22px 0 0;
   }
   .dish-dialog-handle {
     position: absolute;
@@ -210,5 +246,5 @@
     box-shadow: 0 1px 6px #0009;
     transform: translateX(-50%);
   }
-  .dish-dialog-actions { padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .dish-dialog-actions { padding-block-end: calc(14px + env(safe-area-inset-bottom, 0px)); }
 }

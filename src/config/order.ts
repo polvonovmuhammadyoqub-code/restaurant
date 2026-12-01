@@ -4,6 +4,8 @@ import { restaurant } from './restaurant';
 export const orderConfig: {
   deliveryEnabled: boolean;
   pickupEnabled: boolean;
+  deliveryConfirmed: boolean;
+  pickupConfirmed: boolean;
   deliveryFee: OrderAmount | null;
   pickupAddress: string | null;
   contact: {
@@ -14,6 +16,9 @@ export const orderConfig: {
 } = {
   deliveryEnabled: true,
   pickupEnabled: true,
+  // Enabled choices support drafting. Only confirm services after the restaurant verifies them.
+  deliveryConfirmed: false,
+  pickupConfirmed: false,
   deliveryFee: null,
   pickupAddress: null,
   contact: {

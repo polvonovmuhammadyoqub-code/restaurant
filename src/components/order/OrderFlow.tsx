@@ -10,8 +10,10 @@ import './order.css';
 
 const stepNames = ['Savat', 'Buyurtma turi', 'Ma’lumotlar', 'Tasdiqlash'];
 const orderOptions = [
-  { value: 'delivery', title: 'Yetkazib berish', detail: 'Yetkazib berish manzilini kiriting.', icon: Truck },
-  { value: 'pickup', title: 'Olib ketish', detail: 'Manzil kiritish talab qilinmaydi.', icon: ShoppingBag },
+  { value: 'delivery', title: 'Yetkazib berish', detail: 'Yetkazib berish manzilini kiriting.',
+    confirmed: orderConfig.deliveryConfirmed, icon: Truck },
+  { value: 'pickup', title: 'Olib ketish', detail: 'Manzil kiritish talab qilinmaydi.',
+    confirmed: orderConfig.pickupConfirmed, icon: ShoppingBag },
 ] as const;
 const draftKey = testMenu ? 'sofra-order-preview-v1' : 'sofra-order-draft-v1';
 
@@ -77,7 +79,7 @@ export function OrderFlow({ onBack }: { onBack: () => void }) {
           }}>
             <p className="order-intro">Buyurtmani tayyorlashingiz mumkin. Onlayn yuborish hali ulanmagan.</p>
             <fieldset className="order-options" aria-labelledby="order-step-title">
-              {orderOptions.map(({ value, title, detail, icon: Icon }) => (
+              {orderOptions.map(({ value, title, detail, confirmed, icon: Icon }) => (
                 <label className="order-option" key={value}>
                   <input
                     type="radio"
@@ -90,7 +92,7 @@ export function OrderFlow({ onBack }: { onBack: () => void }) {
                   <Icon size={25} strokeWidth={1.5} aria-hidden="true" />
                   <span>
                     <strong>{title}</strong>
-                    <small>{isEnabled(value) ? detail : 'Hozir mavjud emas.'}</small>
+                    <small>{isEnabled(value) ? (confirmed ? detail : 'Xizmat hali tasdiqlanmagan.') : 'Hozir mavjud emas.'}</small>
                   </span>
                 </label>
               ))}

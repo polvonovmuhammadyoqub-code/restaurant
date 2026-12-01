@@ -1,64 +1,74 @@
 .reserve-page {
+  --reserve-rule: #f5f1e81f;
   width: min(100% - var(--gutter) * 2, 1120px);
   margin-inline: auto;
-  padding: 18px 0 clamp(48px, 8vw, 94px);
+  padding: clamp(22px, 4vw, 52px) 0 clamp(58px, 8vw, 108px);
   min-height: 65svh;
   overflow-wrap: anywhere;
 }
 .reserve-hero {
   display: grid;
-  min-height: clamp(170px, 25vw, 285px);
+  min-height: clamp(150px, 21vw, 260px);
   align-content: center;
   justify-items: center;
-  gap: 12px;
-  padding: 24px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
+  gap: 14px;
+  padding: 14px 0 clamp(30px, 5vw, 58px);
+  border-bottom: 1px solid var(--reserve-rule);
   text-align: center;
-  background: radial-gradient(ellipse at 50% 10%, #7753325c, transparent 73%), var(--surface);
+  background: radial-gradient(ellipse at center, #76543829, transparent 68%);
 }
 .reserve-hero p {
   margin: 0;
   padding-inline-start: .36em;
-  color: var(--gold-bright);
+  color: #cbc0ac;
   font-size: .73rem;
   font-weight: 750;
   letter-spacing: .36em;
 }
-.reserve-hero h1 { font-size: clamp(3.8rem, 10vw, 7.3rem); }
-.reserve-stage { max-width: 780px; margin: clamp(20px, 4vw, 38px) auto 0; }
+.reserve-hero h1 { font-size: clamp(3.35rem, 10vw, 7.3rem); }
+.reserve-stage { max-width: 780px; margin: clamp(26px, 5vw, 52px) auto 0; }
 .reserve-progress {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 8px clamp(18px, 4vw, 36px);
   list-style: none;
-  margin: 0 0 20px;
+  margin: 0 0 26px;
   padding: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--reserve-rule);
 }
-.reserve-progress li { padding: 0 0 10px; color: var(--muted); font-size: .8rem; }
-.reserve-progress li[aria-current='step'] { color: var(--gold-bright); box-shadow: inset 0 -2px var(--gold-bright); }
-.reserve-stage h2 { margin-bottom: 16px; font-size: clamp(2.35rem, 6vw, 3.75rem); }
+.reserve-progress li { padding: 0 0 12px; color: var(--muted); font-size: .8rem; }
+.reserve-progress li[aria-current='step'] { color: #f5f1e8; box-shadow: inset 0 -2px var(--gold); }
+.reserve-stage h2 { margin-bottom: 20px; font-size: clamp(2.35rem, 6vw, 3.75rem); }
 .reserve-panel {
   padding: clamp(16px, 4vw, 33px);
-  border: 1px solid var(--line);
+  border: 1px solid var(--reserve-rule);
   border-radius: var(--radius-card);
   background: var(--surface);
   color-scheme: dark;
 }
-.reserve-form { display: grid; gap: 19px; }
+.reserve-form { display: grid; gap: clamp(22px, 4vw, 29px); }
+.reserve-booking {
+  display: grid;
+  gap: 20px;
+  padding: clamp(12px, 3vw, 25px);
+  border-radius: var(--radius-control);
+  background: #f5f1e807;
+}
+.reserve-booking .reserve-fields { gap: 12px 24px; }
 .reserve-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .reserve-field { display: grid; align-content: start; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .reserve-field label, .reserve-field legend { color: #eee2cc; font-size: .85rem; font-weight: 700; }
 .reserve-field legend { margin-bottom: 8px; padding: 0; }
 .reserve-field label span { color: var(--muted); font-size: .74rem; font-weight: 500; }
+.reserve-control-label { display: inline-flex; align-items: center; gap: 7px; }
+.reserve-control-label svg { flex: none; color: #bfb6a5; }
 .reserve-field input, .reserve-field textarea, .reserve-field select {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
   min-height: 48px;
   padding: 10px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--reserve-rule);
   border-radius: var(--radius-control);
   color: #f5f1e8;
   background: var(--surface-inset);
@@ -66,13 +76,15 @@
 }
 .reserve-field textarea { resize: vertical; }
 .reserve-field [aria-invalid='true'] { border-color: #e0907a; }
+.reserve-booking input[type='date'] { min-height: 52px; }
 .reserve-counter {
   display: grid;
-  grid-template-columns: 48px 54px 48px;
+  grid-template-columns: 44px minmax(22px, 1fr) 44px;
   align-items: center;
   justify-items: center;
-  width: fit-content;
-  border: 1px solid var(--line);
+  width: min(100%, 174px);
+  min-height: 52px;
+  border: 1px solid var(--reserve-rule);
   border-radius: var(--radius-control);
   background: var(--surface-inset);
   font-variant-numeric: tabular-nums;
@@ -81,38 +93,51 @@
   min-height: 46px;
   border: 0;
   border-radius: var(--radius-control);
-  color: var(--gold-bright);
+  color: #eee2cc;
   background: transparent;
   font: inherit;
   cursor: pointer;
 }
-.reserve-counter button { display: grid; place-items: center; width: 100%; padding: 0; }
-.reserve-counter button:not(:disabled):hover, .reserve-slots button:hover { background: #d4b8751c; }
+.reserve-counter button { display: grid; place-items: center; width: 100%; min-height: 50px; padding: 0; }
+.reserve-counter button:not(:disabled):hover, .reserve-slots button:hover { background: #f5f1e814; }
 .reserve-counter button:disabled { opacity: .43; cursor: default; }
-.reserve-slots { display: flex; flex-wrap: wrap; gap: 7px; }
+.reserve-counter output { font-size: 1.06rem; font-weight: 700; }
+.reserve-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 8px; }
 .reserve-slots button {
-  flex: 0 1 auto;
-  min-width: 65px;
-  padding: 0 11px;
-  border: 1px solid var(--line);
+  min-height: 48px;
+  padding: 0 8px;
+  border: 1px solid var(--reserve-rule);
+  background: var(--surface-inset);
   font-size: .84rem;
   font-variant-numeric: tabular-nums;
   transition: background-color .22s, color .22s, border-color .22s;
 }
-.reserve-slots button[aria-pressed='true'] { background: var(--gold-bright); border-color: var(--gold-bright); color: #18120a; font-weight: 750; }
+.reserve-slots button[aria-pressed='true'] { background: #d4b87518; border-color: var(--gold); color: var(--gold-bright); font-weight: 750; }
 .reserve-slots button:active { scale: .97; }
 .reserve-error, .reserve-hint { margin: 0; font-size: .78rem; }
 .reserve-error { color: #f2ad99; }
-.reserve-actions { display: flex; flex-wrap: wrap; gap: 9px; justify-content: flex-end; padding-top: 16px; border-top: 1px solid var(--line); }
+.reserve-actions { display: flex; flex-wrap: wrap; gap: 9px; justify-content: flex-end; padding-top: 18px; border-top: 1px solid var(--reserve-rule); }
 .reserve-actions button { min-height: 47px; border-radius: var(--radius-control); font-family: inherit; cursor: pointer; }
 .reserve-actions button:not(.button-primary) { color: inherit; background: transparent; margin-inline-end: auto; }
-.reserve-review { margin: 0 0 15px; }
+.reserve-review-visit {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 19px;
+  padding: clamp(12px, 3vw, 22px);
+  border-radius: var(--radius-control);
+  background: #f5f1e807;
+}
+.reserve-review-visit dt { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .76rem; }
+.reserve-review-visit dt svg { flex: none; }
+.reserve-review-visit dd { margin: 8px 0 0; color: #f5f1e8; font-size: .92rem; font-weight: 750; line-height: 1.35; }
+.reserve-review { margin: 0 0 19px; }
 .reserve-review > div {
   display: grid;
   grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid #c6a66720;
+  border-bottom: 1px solid var(--reserve-rule);
   font-size: .9rem;
 }
 .reserve-review > div:last-child { border-bottom: 0; }
@@ -125,7 +150,13 @@
 
 @media (max-width: 520px) {
   .reserve-fields { grid-template-columns: minmax(0, 1fr); }
+  .reserve-booking .reserve-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .reserve-review-visit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reserve-review-visit > :first-child { grid-column: 1 / -1; }
   .reserve-actions > * { flex: 1 1 auto; padding-inline: 10px; }
+}
+@media (max-width: 360px) {
+  .reserve-booking .reserve-fields { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .reserve-slots button:active { scale: 1; }

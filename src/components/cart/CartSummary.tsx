@@ -33,13 +33,13 @@ export function CartSummary() {
         <h2>Buyurtma hisobi</h2>
         <dl>
           <div><dt>Mahsulotlar</dt><dd>{itemCount} ta</dd></div>
-          <div><dt>Oraliq jami</dt><dd><Amounts amounts={subtotals} /></dd></div>
+          <div className="cart-subtotal"><dt>Oraliq jami</dt><dd><Amounts amounts={subtotals} /></dd></div>
           {orderConfig.deliveryEnabled && (
-            <div><dt>Yetkazib berish</dt><dd>{fee ? formatPrice(fee.amount, fee.currency) : 'Manzil kiritilgandan keyin'}</dd></div>
+            <div className="cart-delivery"><dt>Yetkazib berish</dt><dd>{fee ? formatPrice(fee.amount, fee.currency) : 'Narx tasdiqlanmagan'}</dd></div>
           )}
           <div className="cart-grand-total">
             <dt>Jami</dt>
-            <dd>{missingPrice ? 'Narxlar to‘liq emas' : feePending ? 'Buyurtma turiga bog‘liq' : <Amounts amounts={getOrderTotals(subtotals, fee)} />}</dd>
+            <dd>{missingPrice ? <span>Narxlar to‘liq emas</span> : feePending ? <span>Buyurtma turiga bog‘liq</span> : <Amounts amounts={getOrderTotals(subtotals, fee)} />}</dd>
           </div>
         </dl>
         <div className="cart-checkout-desktop"><CheckoutLink /></div>

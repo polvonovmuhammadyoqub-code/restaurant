@@ -1,14 +1,15 @@
 import { lazy, Suspense, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import '@fontsource-variable/cormorant-garamond';
 import '@fontsource-variable/manrope';
-import { Brand, Navigation } from './components/Navigation';
+import { Navigation } from './components/Navigation';
 import { Hero } from './components/Hero';
 import { HomeSections } from './components/HomeSections';
 import { NotFound } from './components/site/NotFound';
 import { SiteErrorBoundary } from './components/site/SiteErrorBoundary';
+import { SiteFooter } from './components/site/SiteFooter';
 import { SplashScreen } from './components/SplashScreen';
 import { testMenu } from './data/menu';
 import { CartProvider } from './features/cart/CartContext';
@@ -74,7 +75,7 @@ function App() {
           </RouteContent>
         </Suspense>
       </main>
-      <footer><Link className="brand-link" to="/"><Brand /></Link></footer>
+      <SiteFooter />
     </MotionConfig>
   );
 }

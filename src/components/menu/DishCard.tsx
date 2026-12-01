@@ -15,7 +15,7 @@ export function DishCard({ dish, category, index, onOpen, onAdd }: {
   return (
     <motion.li
       className="menu-dish"
-      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, delay: Math.min(index, 5) * 0.035, ease: [0.22, 1, 0.36, 1] }}
     >
@@ -25,7 +25,7 @@ export function DishCard({ dish, category, index, onOpen, onAdd }: {
       </button>
       <div className="menu-dish-details">
         <div className="menu-dish-type">
-          <span>{category}</span>
+          <span className="menu-dish-category">{category}</span>
           {dish.weight && <span>{dish.weight}</span>}
           {dish.available === false && <span>Hozir mavjud emas</span>}
         </div>
@@ -45,7 +45,7 @@ export function DishCard({ dish, category, index, onOpen, onAdd }: {
             aria-label={`Savatga qo‘shish: ${dish.name}`}
             disabled={dish.available === false}
             onClick={onAdd}
-            whileTap={reduceMotion ? undefined : { scale: 0.92 }}
+            whileTap={reduceMotion ? undefined : { scale: 0.97 }}
           >
             <Plus size={21} aria-hidden="true" />
           </motion.button>

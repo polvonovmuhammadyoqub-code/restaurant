@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Minus, Plus } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock3, Minus, Plus, Users } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { reservationConfig } from '../../config/reservation';
 import { formatOrderPhone, normalizeOrderPhone } from '../../lib/orderPhone';
@@ -83,6 +83,50 @@ export function ReservationForm({ draft, onChange, onReview }: {
 
   return (
     <form className="reserve-form" noValidate onSubmit={submit}>
+      <div className="reserve-booking">
+        <div className="reserve-fields">
+          <div className="reserve-field">
+            <label className="reserve-control-label" htmlFor="reservation-date">
+              <CalendarDays size={16} aria-hidden="true" /> Sana
+            </label>
+            <input id="reservation-date" type="date" min={today} required
+              value={draft.date} onChange={(event) => update('date', event.target.value)} {...errorProps('date')} />
+            <ErrorMessage field="date" errors={errors} />
+          </div>
+          <fieldset className="reserve-field" tabIndex={-1} {...errorProps('guests')}>
+            <legend><span className="reserve-control-label"><Users size={16} aria-hidden="true" /> Mehmonlar soni</span></legend>
+            <GuestSelector guests={draft.guests} onChange={(guests) => update('guests', guests)} />
+            <ErrorMessage field="guests" errors={errors} />
+          </fieldset>
+        </div>
+        <fieldset
+          className="reserve-field reserve-time"
+          tabIndex={-1}
+          {...errorProps('time')}
+          aria-describedby={[!reservationConfig.scheduleConfirmed ? 'reservation-time-sample' : null,
+            errors.time ? 'reservation-time-error' : null].filter(Boolean).join(' ') || undefined}
+        >
+          <legend><span className="reserve-control-label"><Clock3 size={16} aria-hidden="true" /> Vaqt</span></legend>
+          {!reservationConfig.scheduleConfirmed && (
+            <p id="reservation-time-sample" className="reserve-hint">Namuna vaqtlar. Restoran jadvali hali tasdiqlanmagan.</p>
+          )}
+          {slots.length === 0 ? <p className="reserve-hint">Vaqtlar ko‘rinishi uchun boshqa sana tanlang.</p> : (
+            <div className="reserve-slots">
+              {slots.map((time) => (
+                <button
+                  type="button"
+                  key={time}
+                  aria-pressed={draft.time === time}
+                  onClick={() => update('time', time)}
+                >
+                  {time}
+                </button>
+              ))}
+            </div>
+          )}
+          <ErrorMessage field="time" errors={errors} />
+        </fieldset>
+      </div>
       <div className="reserve-fields">
         <div className="reserve-field">
           <label htmlFor="reservation-name">Ismingiz</label>
@@ -97,45 +141,7 @@ export function ReservationForm({ draft, onChange, onReview }: {
             onChange={(event) => update('phone', formatOrderPhone(event.target.value))} {...errorProps('phone')} />
           <ErrorMessage field="phone" errors={errors} />
         </div>
-        <fieldset className="reserve-field" tabIndex={-1} {...errorProps('guests')}>
-          <legend>Mehmonlar soni</legend>
-          <GuestSelector guests={draft.guests} onChange={(guests) => update('guests', guests)} />
-          <ErrorMessage field="guests" errors={errors} />
-        </fieldset>
-        <div className="reserve-field">
-          <label htmlFor="reservation-date">Sana</label>
-          <input id="reservation-date" type="date" min={today} required
-            value={draft.date} onChange={(event) => update('date', event.target.value)} {...errorProps('date')} />
-          <ErrorMessage field="date" errors={errors} />
-        </div>
       </div>
-      <fieldset
-        className="reserve-field reserve-time"
-        tabIndex={-1}
-        {...errorProps('time')}
-        aria-describedby={[!reservationConfig.scheduleConfirmed ? 'reservation-time-sample' : null,
-          errors.time ? 'reservation-time-error' : null].filter(Boolean).join(' ') || undefined}
-      >
-        <legend>Vaqt</legend>
-        {!reservationConfig.scheduleConfirmed && (
-          <p id="reservation-time-sample" className="reserve-hint">Namuna vaqtlar. Restoran jadvali hali tasdiqlanmagan.</p>
-        )}
-        {slots.length === 0 ? <p className="reserve-hint">Vaqtlar ko‘rinishi uchun boshqa sana tanlang.</p> : (
-          <div className="reserve-slots">
-            {slots.map((time) => (
-              <button
-                type="button"
-                key={time}
-                aria-pressed={draft.time === time}
-                onClick={() => update('time', time)}
-              >
-                {time}
-              </button>
-            ))}
-          </div>
-        )}
-        <ErrorMessage field="time" errors={errors} />
-      </fieldset>
       {reservationConfig.halls.length > 0 && (
         <div className="reserve-field">
           <label htmlFor="reservation-hall">Zal</label>

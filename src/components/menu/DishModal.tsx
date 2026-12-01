@@ -21,6 +21,14 @@ export function DishModal({ dish, category, onClose, onAdd }: DishModalProps) {
   const closing = useRef(false);
   const [showPanel, setShowPanel] = useState(true);
   const [quantity, setQuantity] = useState(1);
+  const price = dish.price !== null && (
+    <p className="dish-dialog-price">
+      {formatPrice(dish.price, dish.currency)}
+      {dish.oldPrice !== null && dish.oldPrice > dish.price && (
+        <del>{formatPrice(dish.oldPrice, dish.currency)}</del>
+      )}
+    </p>
+  );
 
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -30,10 +38,8 @@ export function DishModal({ dish, category, onClose, onAdd }: DishModalProps) {
     const body = document.body;
     const rootOverflow = root.style.overflow;
     const bodyOverflow = body.style.overflow;
-    const gutter = root.style.scrollbarGutter;
-
     element.showModal();
-    root.style.scrollbarGutter = 'stable';
+    root.classList.add('dish-dialog-open');
     root.style.overflow = 'hidden';
     body.style.overflow = 'hidden';
 
@@ -41,7 +47,7 @@ export function DishModal({ dish, category, onClose, onAdd }: DishModalProps) {
       element.close();
       root.style.overflow = rootOverflow;
       body.style.overflow = bodyOverflow;
-      root.style.scrollbarGutter = gutter;
+      root.classList.remove('dish-dialog-open');
       if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
     };
   }, []);
@@ -81,13 +87,11 @@ export function DishModal({ dish, category, onClose, onAdd }: DishModalProps) {
           <motion.div
             key="panel"
             className="dish-dialog-panel"
-            initial={{ opacity: 0, y: reduceMotion ? 0 : 36 }}
+            data-has-image={Boolean(dish.image)}
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
-            transition={reduceMotion ? { duration: 0 } : {
-              y: { type: 'spring', stiffness: 355, damping: 30 },
-              opacity: { duration: 0.2 },
-            }}
+            exit={{ opacity: 0, y: reduceMotion ? 0 : 12 }}
+            transition={{ duration: reduceMotion ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="dish-dialog-tools">
               <span className="dish-dialog-handle" aria-hidden="true" />
@@ -95,35 +99,30 @@ export function DishModal({ dish, category, onClose, onAdd }: DishModalProps) {
                 <X size={21} strokeWidth={1.6} aria-hidden="true" />
               </button>
             </div>
-            <div className="dish-dialog-media"><DishImage image={dish.image} /></div>
-            <div className="dish-dialog-copy">
-              <p className="dish-dialog-category">{category}</p>
-              <h2 id={title}>{dish.name}</h2>
-              {dish.description && <p>{dish.description}</p>}
-              {dish.ingredients && <p><strong>Tarkibi</strong> {dish.ingredients}</p>}
-              {dish.weight && <p className="dish-dialog-weight">{dish.weight}</p>}
-              {dish.price !== null && (
-                <p className="dish-dialog-price">
-                  {formatPrice(dish.price, dish.currency)}
-                  {dish.oldPrice !== null && dish.oldPrice > dish.price && (
-                    <del>{formatPrice(dish.oldPrice, dish.currency)}</del>
-                  )}
-                </p>
-              )}
-              {dish.available === false && <p>Hozir mavjud emas.</p>}
+            <div className="dish-dialog-content">
+              <div className="dish-dialog-media"><DishImage image={dish.image} /></div>
+              <div className="dish-dialog-copy">
+                <p className="dish-dialog-category">{category}</p>
+                <h2 id={title}>{dish.name}</h2>
+                {dish.description && <p>{dish.description}</p>}
+                {dish.ingredients && <p><strong>Tarkibi</strong> {dish.ingredients}</p>}
+                {dish.weight && <p className="dish-dialog-weight">{dish.weight}</p>}
+                {dish.available === false && <p>Hozir mavjud emas.</p>}
+              </div>
             </div>
-            {dish.available !== false && (
+            {dish.available !== false ? (
               <form className="dish-dialog-actions" onSubmit={(event) => {
                 event.preventDefault();
                 if (dismiss()) onAdd(dish, quantity);
               }}>
+                {price}
                 <QuantitySelector quantity={quantity} onChange={setQuantity} />
-                <motion.button className="dish-dialog-add" type="submit" whileTap={{ scale: 0.98 }}>
+                <motion.button className="dish-dialog-add" type="submit" whileTap={reduceMotion ? undefined : { scale: 0.98 }}>
                   <ShoppingBag size={17} strokeWidth={1.7} aria-hidden="true" />
                   Savatga qo‘shish
                 </motion.button>
               </form>
-            )}
+            ) : price && <div className="dish-dialog-actions">{price}</div>}
           </motion.div>
         )}
       </AnimatePresence>
