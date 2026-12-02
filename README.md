@@ -1,4 +1,4 @@
-# SOFRA Restaurant
+# TAVRENO Restaurant
 
 An Uzbek-language restaurant site built with React, TypeScript, Vite, React Router, Framer Motion, and Lucide. It includes the home and contact sections, menu, cart, delivery checkout, and reservation form.
 
@@ -25,7 +25,7 @@ npm run preview
 
 ## Restaurant settings
 
-Add confirmed phone, Instagram, Telegram, WhatsApp, address, working hours, and map details in [restaurant.ts](src/config/restaurant.ts). Use full HTTPS URLs for social and map links. For map coordinates, supply a verified latitude and longitude as `{ lat, lng }`. Leave missing details as `null`. The official SOFRA menu may also supply verified restaurant details.
+Add confirmed phone, Instagram, Telegram, WhatsApp, address, working hours, and map details in [restaurant.ts](src/config/restaurant.ts). Use full HTTPS URLs for social and map links. For map coordinates, supply a verified latitude and longitude as `{ lat, lng }`. Leave missing details as `null`. The imported restaurant menu may also supply verified restaurant details.
 
 Set delivery and pickup options, fees, and the pickup location in [order.ts](src/config/order.ts). The enabled flags control which drafts a visitor can prepare. Set `deliveryConfirmed` or `pickupConfirmed` only when the restaurant verifies that service. Configure guest limits, the schedule, and available halls in [reservation.ts](src/config/reservation.ts). Checkout still prepares local drafts. Reservation requests are sent using the Telegram setup below, and the restaurant handles confirmation separately.
 
@@ -80,7 +80,7 @@ Media paths are managed in [media.ts](src/config/media.ts). After adding files, 
 
 ## Stock demo videos
 
-The default media configuration currently uses six Pexels stock videos for the demo. Pexels marks these pages as free to use; keep the source links for provenance and replace them with SOFRA's own footage when available.
+The default media configuration currently uses six Pexels stock videos for the demo. Pexels marks these pages as free to use; keep the source links for provenance and replace them with the restaurant's own footage when available.
 
 - Hero 1: https://www.pexels.com/video/cozy-restaurant-ambiance-with-modern-lighting-36805137/
 - Hero 2: https://www.pexels.com/video/cozy-indoor-restaurant-with-relaxed-ambiance-35545287/
@@ -106,5 +106,5 @@ To add an image to shared links, place a restaurant image at `public/og-image.jp
 ```html
 <meta property="og:url" content="https://www.example.com/" />
 <meta property="og:image" content="https://www.example.com/og-image.jpg" />
-<meta property="og:image:alt" content="SOFRA restorani" />
+<meta property="og:image:alt" content="TAVRENO restorani" />
 ```
