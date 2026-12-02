@@ -79,6 +79,7 @@ export function CartProvider({ preview, children }: { preview: boolean; children
       if (!existing) return current;
 
       const quantity = existing.quantity + delta;
+      if (quantity <= 0) return current.filter((line) => line.dishId !== dishId);
       if (!isQuantity(quantity)) return current;
       return current.map((line) => line.dishId === dishId ? { ...line, quantity } : line);
     });
