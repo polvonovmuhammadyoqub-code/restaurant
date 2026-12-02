@@ -88,10 +88,25 @@ jobs:
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 public/videos/menu/menu-wok-fire.mp4
           ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 public/videos/menu/menu-chicken-rice.mp4
 
+      - name: Add chef cooking scene
+        shell: bash
+        run: |
+          set -euo pipefail
+          yt-dlp --no-playlist --no-warnings -f "best[height<=1080]/best" \
+            -o ".tmp/tavreno-videos/chef-cooking.%(ext)s" \
+            "https://www.pexels.com/video/a-chef-is-preparing-food-on-plates-19905887/"
+          src="$(find .tmp/tavreno-videos -maxdepth 1 -type f -name 'chef-cooking.*' | head -n 1)"
+          test -s "$src"
+          ffmpeg -y -i "$src" -t 6 -an \
+            -vf "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,format=yuv420p" \
+            -c:v libx264 -preset medium -crf 24 -movflags +faststart \
+            public/videos/menu/menu-chef-cooking.mp4
+          test -s public/videos/menu/menu-chef-cooking.mp4
+
       - name: Verify outputs
         run: |
           set -euo pipefail
-          for file in public/videos/menu/menu-{plating,pasta,pizza,plov,pilaf,wok-fire,chicken-rice}.mp4; do
+          for file in public/videos/menu/menu-{plating,pasta,pizza,plov,pilaf,wok-fire,chicken-rice,chef-cooking}.mp4; do
             test -s "$file"
             ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$file"
           done
@@ -135,6 +150,12 @@ jobs:
             verify source provenance before long-term commercial use.
             https://creativecommons.org/publicdomain/zero/1.0/
           Both are cropped, muted H.264 MP4 derivatives of the original WebM files.
+
+          ## Pexels Free License
+          - menu-chef-cooking.mp4: "A Chef Is Preparing Food on Plates"
+            https://www.pexels.com/video/a-chef-is-preparing-food-on-plates-19905887/
+            https://www.pexels.com/license/
+            Cropped, muted and transcoded to H.264 MP4.
 
           The previous street-side "Suya on fire" clip was removed from production.
           EOF
