@@ -5,10 +5,10 @@ export type VideoSlide = { src: string; poster?: string };
 const availablePosters = new Set(__SOFRA_VIDEO_POSTERS__);
 
 const stockVideoSources: Record<string, string> = {
-  'hero-1': 'https://www.pexels.com/download/video/36805137/',
-  'hero-2': 'https://www.pexels.com/download/video/35545287/',
-  'hero-3': 'https://www.pexels.com/download/video/19905887/',
-  'food-1': 'https://www.pexels.com/download/video/35517076/',
+  'hero-1': 'https://www.pexels.com/download/video/8901999/',
+  'hero-2': 'https://www.pexels.com/download/video/8627104/',
+  'hero-3': 'https://www.pexels.com/download/video/3583034/',
+  'food-1': 'https://www.pexels.com/download/video/6222568/',
   'food-2': 'https://www.pexels.com/download/video/28368574/',
   'food-3': 'https://www.pexels.com/download/video/15471883/',
 };
@@ -23,5 +23,5 @@ function video(name: string): VideoSlide {
   };
 }
 
-export const heroVideos = ['hero-1', 'hero-2', 'hero-3'].map(video);
+export const heroVideos = ['hero-1', 'hero-2', 'hero-3', 'food-1'].map(video);
 export const foodVideos = ['food-1', 'food-2', 'food-3'].map(video);
