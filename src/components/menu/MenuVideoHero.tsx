@@ -11,6 +11,7 @@ export function MenuVideoHero() {
   const [interacting, setInteracting] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const interactionTimeoutRef = useRef<number | null>(null);
+  const offsetRef = useRef(0);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -32,10 +33,11 @@ export function MenuVideoHero() {
     const tick = (now: number) => {
       if (previous && !document.hidden) {
         const elapsed = Math.min((now - previous) / 1000, 0.05);
-        const halfway = track.scrollWidth / 2;
+        const firstCard = track.querySelector<HTMLElement>('.menu-motion-card');
+        const halfway = firstCard ? (firstCard.offsetWidth + 12) * menuVideos.length : 0;
         if (halfway > 0) {
-          track.scrollLeft += pixelsPerSecond * elapsed;
-          if (track.scrollLeft >= halfway) track.scrollLeft -= halfway;
+          offsetRef.current = (offsetRef.current + pixelsPerSecond * elapsed) % halfway;
+          track.scrollLeft = offsetRef.current;
         }
       }
       previous = now;
@@ -86,15 +88,16 @@ export function MenuVideoHero() {
         aria-label="Avtomatik aylanuvchi taomlar video tasmasi"
         tabIndex={0}
         ref={trackRef}
-        onPointerEnter={() => setInteracting(true)}
-        onPointerLeave={() => setInteracting(false)}
+        onPointerEnter={(event) => { if (event.pointerType === 'mouse') setInteracting(true); }}
+        onPointerLeave={(event) => { if (event.pointerType === 'mouse') setInteracting(false); }}
         onFocus={() => setInteracting(true)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false);
         }}
-        onTouchStart={() => setInteracting(true)}
+        onTouchStart={() => { setInteracting(true); if (interactionTimeoutRef.current !== null) window.clearTimeout(interactionTimeoutRef.current); }}
         onTouchEnd={resumeAfterTouch}
         onTouchCancel={resumeAfterTouch}
+        onScroll={() => { if (interacting && trackRef.current) offsetRef.current = trackRef.current.scrollLeft; }}
       >
         {[...menuVideos, ...menuVideos].map(({ slide, label }, index) => (
           <article className="menu-motion-card" key={`${slide.src}-${index}`}
