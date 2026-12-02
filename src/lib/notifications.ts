@@ -23,7 +23,7 @@ export async function sendNotificationWithStatus(payload: NotificationPayload): 
     }
 
     if (response.ok) {
-      return Boolean(result && typeof result === 'object' && 'ok' in result && result.ok === true) ? 'sent' : 'failed';
+      return result && typeof result === 'object' && 'ok' in result && result.ok === true ? 'sent' : 'failed';
     }
 
     if (
