@@ -6,22 +6,26 @@
 }
 
 .cart-count-badge {
-  position: absolute;
-  inset-block-end: 58%;
-  inset-inline-start: 62%;
   display: grid;
   place-items: center;
+  flex: none;
   min-width: 16px;
   height: 16px;
   padding: 0 3px;
   border-radius: 9px;
   background-color: var(--gold);
   color: #0b0b0a;
-  box-shadow: 0 0 0 1px #0b0b0a;
   font-size: .625rem;
   font-weight: 800;
   line-height: 1;
   white-space: nowrap;
+}
+
+.cart-nav-icon .cart-count-badge {
+  position: absolute;
+  inset-block-end: 58%;
+  inset-inline-start: 62%;
+  box-shadow: 0 0 0 1px #0b0b0a;
 }
 
 .cart-count-status {

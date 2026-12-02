@@ -1,6 +1,7 @@
 declare const __SOFRA_VIDEO_POSTERS__: readonly string[];
+declare const __TAVRENO_MENU_VIDEOS__: readonly string[];
 
-export type VideoSlide = { src: string; poster?: string };
+export type VideoSlide = { src: string; poster?: string; objectPosition?: string };
 
 const availablePosters = new Set(__SOFRA_VIDEO_POSTERS__);
 
@@ -25,3 +26,12 @@ function video(name: string): VideoSlide {
 
 export const heroVideos = ['hero-1', 'hero-2', 'hero-3', 'food-1'].map(video);
 export const foodVideos = ['food-1', 'food-2', 'food-3'].map(video);
+
+const menuPlaylist = ['menu-steak', 'menu-plating', 'menu-pasta', 'menu-pizza', 'menu-table'];
+const availableMenuVideos = new Set(__TAVRENO_MENU_VIDEOS__);
+
+export const menuVideoPoster = '/images/menu/06_ribeye_steak.jpg';
+export const menuVideos: VideoSlide[] = menuPlaylist
+  .map((name) => `${name}.mp4`)
+  .filter((file) => availableMenuVideos.has(file))
+  .map((file) => ({ src: `/videos/menu/${file}` }));

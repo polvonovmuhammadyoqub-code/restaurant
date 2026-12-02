@@ -1,11 +1,10 @@
 import { useSyncExternalStore } from 'react';
 import { CalendarDays, House, ShoppingBag, Utensils } from 'lucide-react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { restaurant } from '../config/restaurant';
 import { useCart } from '../features/cart/CartContext';
+import { CartCountBadge } from '../features/cart/CartCountBadge';
 import { hasContactSection } from './contact/ContactSection';
-import '../features/cart/cartBadge.css';
 
 const desktop = [
   ['/menu', 'Menyu'],
@@ -21,26 +20,6 @@ const mobile = [
 
 export function Brand() {
   return <span className="brand">{restaurant.restaurantName}<small>{restaurant.subtitle}</small></span>;
-}
-
-function CartIcon({ itemCount }: { itemCount: number }) {
-  const reducedMotion = useReducedMotion();
-  return (
-    <span className="cart-nav-icon" aria-hidden="true">
-      <ShoppingBag size={19} strokeWidth={1.5} />
-      {itemCount > 0 && (
-        <motion.span
-          key={itemCount}
-          className="cart-count-badge"
-          initial={reducedMotion ? false : { scale: 0.8 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-        >
-          {itemCount > 99 ? '99+' : itemCount}
-        </motion.span>
-      )}
-    </span>
-  );
 }
 
 function subscribeToScroll(notify: () => void) {
@@ -68,7 +47,11 @@ export function Navigation() {
             {hasContactSection && (
               <Link to="/#boglanish" aria-current={pathname === '/' && hash === '#boglanish' ? 'location' : undefined}>Bog‘lanish</Link>
             )}
-            <NavLink className="cart-link" to="/cart" aria-label={cartLabel}><CartIcon itemCount={itemCount} /></NavLink>
+            <NavLink className="cart-link" to="/cart" aria-label={cartLabel}>
+              <ShoppingBag size={19} strokeWidth={1.5} aria-hidden="true" />
+              <span>Savat</span>
+              <CartCountBadge itemCount={itemCount} />
+            </NavLink>
           </nav>
         </div>
       </header>
@@ -76,7 +59,13 @@ export function Navigation() {
         {mobile.map(({ to, label, Icon }) => (
           <NavLink key={to} to={to} end><Icon size={19} strokeWidth={1.5} aria-hidden="true" />{label}</NavLink>
         ))}
-        <NavLink to="/cart" end aria-label={cartLabel}><CartIcon itemCount={itemCount} />Savat</NavLink>
+        <NavLink to="/cart" end aria-label={cartLabel}>
+          <span className="cart-nav-icon" aria-hidden="true">
+            <ShoppingBag size={19} strokeWidth={1.5} />
+            <CartCountBadge itemCount={itemCount} />
+          </span>
+          Savat
+        </NavLink>
       </nav>
       <span className="cart-count-status" role="status">{cartLabel}</span>
     </>

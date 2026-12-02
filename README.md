@@ -78,6 +78,20 @@ Export short H.264 MP4 clips. Use 1920×1080 for a landscape source or 1080×192
 
 Media paths are managed in [media.ts](src/config/media.ts). After adding files, build again so the deployment includes them. Restart the local dev server after adding posters so it detects them.
 
+## Menu video hero
+
+The menu playlist reads these local files in order. Add licensed or restaurant-owned footage and rebuild to pick up new files. Missing clips are skipped, and the menu shows its steak photo when playback is unavailable or reduced motion is enabled.
+
+| Scene | Local file |
+| --- | --- |
+| Steak on the grill | `public/videos/menu/menu-steak.mp4` |
+| Chef plating | `public/videos/menu/menu-plating.mp4` |
+| Pasta | `public/videos/menu/menu-pasta.mp4` |
+| Pizza | `public/videos/menu/menu-pizza.mp4` |
+| Finished plate or table | `public/videos/menu/menu-table.mp4` |
+
+Use horizontal 16:9 footage up to 1080p. Trim to 5–7 seconds and export H.264 MP4 with yuv420p, fast start, and no audio. Aim for 2–8 MB per clip and verify the centered mobile crop before publishing. Record the original source page and applicable license for each stock clip when adding it.
+
 ## Stock demo videos
 
 The default media configuration currently uses six Pexels stock videos for the demo. Pexels marks these pages as free to use; keep the source links for provenance and replace them with the restaurant's own footage when available.

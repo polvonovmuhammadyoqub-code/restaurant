@@ -8,7 +8,8 @@ import type { MenuDish } from '../types/menu';
 import { DishCard } from './menu/DishCard';
 import { DishModal } from './menu/DishModal';
 import { CategoryTabs, MenuSearch } from './menu/MenuControls';
-import { MenuHero } from './menu/MenuHero';
+import { MenuCartBar } from './menu/MenuCartBar';
+import { MenuVideoHero } from './menu/MenuVideoHero';
 import './menu/menu.css';
 
 const menu = testMenu ?? importedMenu;
@@ -50,7 +51,8 @@ export function MenuPage() {
 
   return (
     <section className="menu-page" aria-labelledby="menu-title">
-      <MenuHero previewName={testMenu?.restaurant.name} />
+      <MenuVideoHero previewName={testMenu?.restaurant.name} />
+      <MenuCartBar />
       {dishes.length === 0 ? (
         <div className="menu-empty">
           <p>Menyu ma’lumotlari hozircha mavjud emas.</p>

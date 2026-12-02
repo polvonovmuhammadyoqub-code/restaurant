@@ -128,7 +128,7 @@ main:focus { outline: none; }
 }
 .desktop-nav a:hover, .desktop-nav [aria-current] { color: var(--gold-bright); }
 .desktop-nav a:hover::after, .desktop-nav [aria-current]::after { transform: scaleX(1); }
-.cart-link { min-width: 44px; }
+.desktop-nav .cart-link { display: flex; align-items: center; gap: 7px; min-width: 44px; }
 .mobile-nav { display: none; }
 
 .button {

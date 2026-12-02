@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Pause } from 'lucide-react';
 import type { VideoSlide } from '../config/media';
 import './video-carousel.css';
 
@@ -12,6 +13,7 @@ type ClipStatus = { playing?: boolean; drawn?: boolean };
 type Transition = { from: string; stage: 'preload' | 'advance' };
 type VideoLayerProps = {
   src: string;
+  objectPosition?: string;
   playing: boolean;
   preload: boolean;
   drawn: boolean;
@@ -21,7 +23,7 @@ type VideoLayerProps = {
   onFailure: (src: string, blocked?: boolean) => void;
 };
 
-function VideoLayer({ src, playing, preload, drawn, shown, incoming, onStatus, onFailure }: VideoLayerProps) {
+function VideoLayer({ src, objectPosition, playing, preload, drawn, shown, incoming, onStatus, onFailure }: VideoLayerProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const frame = useRef<number | null>(null);
   const frameTimeout = useRef<number | null>(null);
@@ -87,6 +89,7 @@ function VideoLayer({ src, playing, preload, drawn, shown, incoming, onStatus, o
       data-incoming={incoming}
       data-playing={playing}
       src={src}
+      style={{ objectPosition }}
       preload={preload ? 'auto' : 'none'}
       muted
       playsInline
@@ -100,10 +103,20 @@ function VideoLayer({ src, playing, preload, drawn, shown, incoming, onStatus, o
   );
 }
 
-export function VideoCarousel({ slides, hero = false, fallback }: {
+export function VideoCarousel({
+  slides,
+  hero = false,
+  fallback = <span className="video-placeholder">Video tez orada qo‘shiladi</span>,
+  still,
+  className = hero ? 'hero-video' : 'food-video',
+  showIndicators = false,
+}: {
   slides: readonly VideoSlide[];
   hero?: boolean;
   fallback?: ReactNode;
+  still?: string;
+  className?: string;
+  showIndicators?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState(() => {
@@ -115,6 +128,7 @@ export function VideoCarousel({ slides, hero = false, fallback }: {
   const [index, setIndex] = useState(0);
   const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
   const [blocked, setBlocked] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [statuses, setStatuses] = useState<Record<string, ClipStatus>>({});
   const [transition, setTransition] = useState<Transition | null>(null);
   const [loadedPoster, setLoadedPoster] = useState<string>();
@@ -130,10 +144,10 @@ export function VideoCarousel({ slides, hero = false, fallback }: {
   const currentDrawn = Boolean(currentSrc && statuses[currentSrc]?.drawn);
   const currentPlaying = Boolean(currentSrc && statuses[currentSrc]?.playing);
   const incomingDrawn = Boolean(stage === 'advance' && nextSrc && statuses[nextSrc]?.drawn);
-  const enablePlayback = viewport.visible && tabVisible && !reducedMotion && !blocked;
+  const enablePlayback = viewport.visible && tabVisible && !reducedMotion && !blocked && !paused;
   const showClips = viewport.seen && !reducedMotion && !blocked;
   const needsStill = !showClips || !(currentDrawn || incomingDrawn);
-  const matchingPoster = current?.poster ?? slides[index]?.poster;
+  const matchingPoster = current?.poster ?? slides[index]?.poster ?? still;
   const fallbackPoster = loadedPoster && !failedPosters.has(loadedPoster) ? loadedPoster : undefined;
   const poster = needsStill && matchingPoster && !failedPosters.has(matchingPoster)
     ? matchingPoster
@@ -188,7 +202,7 @@ export function VideoCarousel({ slides, hero = false, fallback }: {
     if (timeline.current.src !== currentSrc) timeline.current = { src: currentSrc, elapsed: 0 };
 
     const progress = timeline.current;
-    const started = performance.now();
+    const started = window.performance.now();
     const target = stage === 'preload' ? slideDuration : preloadAfter;
     const nextStage = stage === 'preload' ? 'advance' : 'preload';
     const timeout = window.setTimeout(() => {
@@ -196,7 +210,7 @@ export function VideoCarousel({ slides, hero = false, fallback }: {
     }, Math.max(0, target - progress.elapsed));
 
     return () => {
-      progress.elapsed += performance.now() - started;
+      progress.elapsed += window.performance.now() - started;
       window.clearTimeout(timeout);
     };
   }, [enablePlayback, currentSrc, currentDrawn, currentPlaying, nextSrc, stage]);
@@ -218,12 +232,13 @@ export function VideoCarousel({ slides, hero = false, fallback }: {
   }, [enablePlayback, currentSrc, nextSrc, incomingDrawn, slides]);
 
   const layers = [];
-  if (currentSrc) layers.push({ src: currentSrc, incoming: false });
-  if (stage && nextSrc) layers.push({ src: nextSrc, incoming: true });
+  if (current) layers.push({ ...current, incoming: false });
+  if (stage && next) layers.push({ ...next, incoming: true });
+  const visibleSrc = incomingDrawn ? nextSrc : currentSrc;
 
   return (
-    <div className={hero ? 'video-carousel hero-video' : 'video-carousel food-video'} ref={container}>
-      {viewport.seen && poster && (
+    <div className={`video-carousel ${className}`} ref={container}>
+      {(viewport.seen || still) && poster && (
         <img
           key={poster}
           className="video-carousel-poster"
@@ -235,13 +250,12 @@ export function VideoCarousel({ slides, hero = false, fallback }: {
           onError={() => setFailedPosters((previous) => new Set([...previous, poster]))}
         />
       )}
-      {!hero && !hasPoster && !(showClips && (currentDrawn || incomingDrawn)) && (
-        (fallback ?? <span className="video-placeholder">Video tez orada qo‘shiladi</span>)
-      )}
-      {showClips && layers.map(({ src, incoming }) => (
+      {!hero && !hasPoster && !(showClips && (currentDrawn || incomingDrawn)) && fallback}
+      {showClips && layers.map(({ src, objectPosition, incoming }) => (
         <VideoLayer
           key={src}
           src={src}
+          objectPosition={objectPosition}
           playing={enablePlayback && (!incoming || stage === 'advance')}
           preload={enablePlayback}
           drawn={Boolean(statuses[src]?.drawn)}
@@ -251,6 +265,26 @@ export function VideoCarousel({ slides, hero = false, fallback }: {
           onFailure={handleFailure}
         />
       ))}
+      {showIndicators && showClips && (currentDrawn || incomingDrawn) && (
+        <div className="video-carousel-controls">
+          {playlist.length > 1 && (
+            <span className="video-carousel-progress" aria-hidden="true">
+              {playlist.map(({ src }) => (
+                <span key={src} data-active={src === visibleSrc} />
+              ))}
+            </span>
+          )}
+          <button
+            className="video-carousel-pause"
+            type="button"
+            aria-label="Video harakatini to‘xtatish"
+            aria-pressed={paused}
+            onClick={() => setPaused(!paused)}
+          >
+            <Pause size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
