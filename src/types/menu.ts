@@ -24,6 +24,7 @@ export type MenuDish = {
   currency: string | null;
   image: string | null;
   weight: string | null;
+  calories?: string | null;
   ingredients: string | null;
   categoryId: string;
   available: boolean | null;
