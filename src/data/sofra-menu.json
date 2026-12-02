@@ -54,7 +54,8 @@
       "ingredients": "Fettuccine, qaymoq, parmesan, trufel sousi, qo‘ziqorin",
       "categoryId": "italian",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 720 kcal"
     },
     {
       "id": "carbonara",
@@ -69,7 +70,8 @@
       "ingredients": "Spaghetti, tuxum sarig‘i, parmesan, mol go‘shti bekoni, qora murch",
       "categoryId": "italian",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 690 kcal"
     },
     {
       "id": "margherita",
@@ -84,7 +86,8 @@
       "ingredients": "Pizza xamiri, pomidor, mozzarella, bazilik, zaytun moyi",
       "categoryId": "italian",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 860 kcal"
     },
     {
       "id": "pepperoni",
@@ -99,7 +102,8 @@
       "ingredients": "Pizza xamiri, pomidor sousi, mozzarella, pepperoni",
       "categoryId": "italian",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 1040 kcal"
     },
     {
       "id": "lasagna",
@@ -114,7 +118,8 @@
       "ingredients": "Pasta, mol go‘shti, pomidor, bechamel, parmesan",
       "categoryId": "italian",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 760 kcal"
     },
     {
       "id": "ribeye",
@@ -129,7 +134,8 @@
       "ingredients": "Ribeye, dengiz tuzi, qora murch, sariyog‘, rozmarin",
       "categoryId": "steakhouse",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 820 kcal"
     },
     {
       "id": "filet-mignon",
@@ -144,7 +150,8 @@
       "ingredients": "Mol tenderloin, sariyog‘, sarimsoq, timyan",
       "categoryId": "steakhouse",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 640 kcal"
     },
     {
       "id": "pepper-steak",
@@ -159,7 +166,8 @@
       "ingredients": "Mol steyki, qora murch sousi, qaymoq, sariyog‘",
       "categoryId": "steakhouse",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 780 kcal"
     },
     {
       "id": "grilled-salmon",
@@ -174,7 +182,8 @@
       "ingredients": "Losos, limon, sariyog‘, brokkoli, asparagus",
       "categoryId": "steakhouse",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 560 kcal"
     },
     {
       "id": "teriyaki-chicken",
@@ -189,7 +198,8 @@
       "ingredients": "Tovuq filesi, teriyaki sousi, guruch, kunjut, ko‘k piyoz",
       "categoryId": "asian",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 610 kcal"
     },
     {
       "id": "beef-ramen",
@@ -204,7 +214,8 @@
       "ingredients": "Ramen noodle, mol go‘shti, bulyon, tuxum, nori, ko‘k piyoz",
       "categoryId": "asian",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 690 kcal"
     },
     {
       "id": "pad-thai",
@@ -219,7 +230,8 @@
       "ingredients": "Rice noodles, tovuq, tuxum, tamarind sousi, yer yong‘oq",
       "categoryId": "asian",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 650 kcal"
     },
     {
       "id": "crispy-shrimp",
@@ -234,7 +246,8 @@
       "ingredients": "Krevetka, panko, sweet chili, limon",
       "categoryId": "asian",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 520 kcal"
     },
     {
       "id": "caesar",
@@ -249,7 +262,8 @@
       "ingredients": "Romaine, tovuq, parmesan, kruton, Caesar sousi",
       "categoryId": "salads-starters",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 430 kcal"
     },
     {
       "id": "burrata",
@@ -264,7 +278,8 @@
       "ingredients": "Burrata, pomidor, bazilik, pesto, zaytun moyi",
       "categoryId": "salads-starters",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 470 kcal"
     },
     {
       "id": "bruschetta",
@@ -279,7 +294,8 @@
       "ingredients": "Ciabatta, pomidor, bazilik, sarimsoq, zaytun moyi",
       "categoryId": "salads-starters",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 310 kcal"
     },
     {
       "id": "beef-carpaccio",
@@ -294,7 +310,8 @@
       "ingredients": "Mol go‘shti, parmesan, rukola, kapers, zaytun moyi",
       "categoryId": "salads-starters",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 290 kcal"
     },
     {
       "id": "tiramisu",
@@ -309,7 +326,8 @@
       "ingredients": "Mascarpone, espresso, savoiardi, kakao",
       "categoryId": "desserts",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 430 kcal"
     },
     {
       "id": "cheesecake",
@@ -324,7 +342,8 @@
       "ingredients": "Cream cheese, pechenye, vanil, berry sousi",
       "categoryId": "desserts",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 510 kcal"
     },
     {
       "id": "fondant",
@@ -339,7 +358,8 @@
       "ingredients": "Qora shokolad, sariyog‘, tuxum, un, vanilli muzqaymoq",
       "categoryId": "desserts",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 560 kcal"
     },
     {
       "id": "panna-cotta",
@@ -354,7 +374,8 @@
       "ingredients": "Qaymoq, vanil, jelatin, qulupnay sousi",
       "categoryId": "desserts",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 360 kcal"
     },
     {
       "id": "espresso-tonic",
@@ -369,7 +390,8 @@
       "ingredients": "Espresso, tonic, muz, limon",
       "categoryId": "drinks",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 70 kcal"
     },
     {
       "id": "mojito",
@@ -384,7 +406,8 @@
       "ingredients": "Laym, yalpiz, soda, shakar siropi, muz",
       "categoryId": "drinks",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 120 kcal"
     },
     {
       "id": "passion-lemonade",
@@ -399,7 +422,8 @@
       "ingredients": "Marakuya, limon, soda, sirop, muz",
       "categoryId": "drinks",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 150 kcal"
     },
     {
       "id": "flat-white",
@@ -414,7 +438,8 @@
       "ingredients": "Espresso, sut",
       "categoryId": "drinks",
       "available": true,
-      "sourceId": null
+      "sourceId": null,
+      "calories": "≈ 130 kcal"
     }
   ]
 }
