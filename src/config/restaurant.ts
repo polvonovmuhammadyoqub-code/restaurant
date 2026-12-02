@@ -14,7 +14,7 @@ export const restaurant: {
   mapUrl: string | null;
   coordinates: { lat: number; lng: number } | null;
 } = {
-  restaurantName: 'SOFRA',
+  restaurantName: 'TAVRENO',
   subtitle: 'RESTAURANT',
   description: 'Yaxshi taom, iliq suhbat va bir dasturxon atrofidagi unutilmas lahzalar.',
   phone: '+998921985099',
