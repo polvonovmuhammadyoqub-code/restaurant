@@ -416,3 +416,28 @@
 @media (prefers-reduced-motion: reduce) {
   .menu-filters { scroll-behavior: auto; }
 }
+
+/* Continuous video marquee: override earlier snap/grid rules at every breakpoint. */
+.menu-motion-track,
+.menu-motion-track:has(> :nth-child(6)) {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: auto;
+}
+.menu-motion-track::-webkit-scrollbar { display: none; }
+.menu-motion-track > .menu-motion-card {
+  flex: 0 0 clamp(180px, 19vw, 255px);
+  scroll-snap-align: none;
+}
+@media (max-width: 980px) {
+  .menu-motion-track > .menu-motion-card { flex-basis: clamp(165px, 28vw, 215px); }
+}
+@media (max-width: 600px) {
+  .menu-motion-track > .menu-motion-card { flex-basis: min(56vw, 205px); }
+}
