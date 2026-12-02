@@ -27,8 +27,9 @@ export function MenuPage() {
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
-  const { addItem } = useCart();
+  const { addItem, lines, increment, decrement } = useCart();
 
+  const quantities = new Map(lines.map((line) => [line.dishId, line.quantity]));
   const search = normalizeSearch(query.trim());
   const groups = categories
     .filter((category) => !categoryId || category.id === categoryId)
@@ -51,8 +52,7 @@ export function MenuPage() {
 
   return (
     <section className="menu-page" aria-labelledby="menu-title">
-      <MenuVideoHero previewName={testMenu?.restaurant.name} />
-      <MenuCartBar />
+      <MenuVideoHero />
       {dishes.length === 0 ? (
         <div className="menu-empty">
           <p>Menyu ma’lumotlari hozircha mavjud emas.</p>
@@ -86,10 +86,12 @@ export function MenuPage() {
                     <DishCard
                       key={dish.id}
                       dish={dish}
-                      category={category.name}
                       index={index}
+                      quantity={quantities.get(dish.id) ?? 0}
                       onOpen={() => setSelectedDish({ dish, category: category.name })}
                       onAdd={() => addItem(dish)}
+                      onIncrement={() => increment(dish.id)}
+                      onDecrement={() => decrement(dish.id)}
                     />
                   ))}
                 </ul>
@@ -98,6 +100,7 @@ export function MenuPage() {
           </div>
         </>
       )}
+      <MenuCartBar />
       {selectedDish && (
         <DishModal
           key={selectedDish.dish.id}
