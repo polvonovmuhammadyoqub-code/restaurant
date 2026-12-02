@@ -10,37 +10,138 @@
   },
   "categories": [
     {
+      "id": "local",
+      "name": "Mahalliy taomlar",
+      "order": 1
+    },
+    {
       "id": "italian",
       "name": "Italian",
-      "order": 1
+      "order": 2
     },
     {
       "id": "steakhouse",
       "name": "Steakhouse",
-      "order": 2
+      "order": 3
     },
     {
       "id": "asian",
       "name": "Asian",
-      "order": 3
+      "order": 4
     },
     {
       "id": "salads-starters",
       "name": "Salatlar va starterlar",
-      "order": 4
+      "order": 5
     },
     {
       "id": "desserts",
       "name": "Desertlar",
-      "order": 5
+      "order": 6
     },
     {
       "id": "drinks",
       "name": "Ichimliklar",
-      "order": 6
+      "order": 7
     }
   ],
   "dishes": [
+    {
+      "id": "achichiq-chuchuk",
+      "slug": "achichiq-chuchuk",
+      "name": "Achichiq-chuchuk",
+      "description": "Yupqa to‘g‘ralgan pomidor va piyozdan tayyorlangan yangi, yengil salat.",
+      "price": 25000,
+      "oldPrice": null,
+      "currency": "UZS",
+      "image": "/images/menu/15_burrata_and_tomato.jpg",
+      "weight": "250 g",
+      "calories": "≈ 120 kcal",
+      "ingredients": "Pomidor, piyoz, rayhon, achchiq qalampir, tuz",
+      "categoryId": "local",
+      "available": true,
+      "sourceId": "sofa-reference"
+    },
+    {
+      "id": "bahoriy-sabzavotli-salat",
+      "slug": "bahoriy-sabzavotli-salat",
+      "name": "Bahoriy yangi sabzavotli salat",
+      "description": "Yangi sabzavot va ko‘katlardan tayyorlangan tetiklantiruvchi salat.",
+      "price": 32000,
+      "oldPrice": null,
+      "currency": "UZS",
+      "image": "/images/menu/14_chicken_caesar.jpg",
+      "weight": "350 g",
+      "calories": "≈ 180 kcal",
+      "ingredients": "Bodring, qizil pomidor, rediska, yashil piyoz, kashnich, ko‘katlar",
+      "categoryId": "local",
+      "available": true,
+      "sourceId": "sofa-reference"
+    },
+    {
+      "id": "baliq-shashlik-sudak",
+      "slug": "baliq-shashlik-sudak",
+      "name": "Baliq shashlik (Sudak)",
+      "description": "Yengil ziravorlangan sudak filesi, grilda pishirilgan.",
+      "price": 38000,
+      "oldPrice": null,
+      "currency": "UZS",
+      "image": "/images/menu/09_grilled_salmon.jpg",
+      "weight": "1 dona · 150 g",
+      "calories": "≈ 240 kcal",
+      "ingredients": "Sudak filesi, limon, zaytun moyi, ko‘katlar, ziravorlar",
+      "categoryId": "local",
+      "available": true,
+      "sourceId": "sofa-reference"
+    },
+    {
+      "id": "baqlajonli-qarsildoq",
+      "slug": "baqlajonli-qarsildoq",
+      "name": "Baqlajonli qarsildoq salat",
+      "description": "Qarsildoq baqlajon va yangi sabzavotlar bilan iliq salat.",
+      "price": 48000,
+      "oldPrice": null,
+      "currency": "UZS",
+      "image": "/images/menu/16_bruschetta.jpg",
+      "weight": "300 g",
+      "calories": "≈ 390 kcal",
+      "ingredients": "Baqlajon, pomidor, ko‘katlar, shirin sous, kunjut",
+      "categoryId": "local",
+      "available": true,
+      "sourceId": "sofa-reference"
+    },
+    {
+      "id": "tavreno-grill-plate",
+      "slug": "tavreno-grill-plate",
+      "name": "TAVRENO Grill Plate",
+      "description": "Grilda pishirilgan mol go‘shti va yangi garnir bilan to‘yimli taom.",
+      "price": 70000,
+      "oldPrice": null,
+      "currency": "UZS",
+      "image": "/images/menu/06_ribeye_steak.jpg",
+      "weight": "360 g",
+      "calories": "≈ 720 kcal",
+      "ingredients": "Mol go‘shti, pomidor, kartoshka, ko‘katlar, grill sousi",
+      "categoryId": "local",
+      "available": true,
+      "sourceId": "sofa-reference"
+    },
+    {
+      "id": "berry-cheesecake",
+      "slug": "berry-cheesecake",
+      "name": "Rezavorli Cheesecake",
+      "description": "Yumshoq krem pishloqli cheesecake, rezavor sousi bilan.",
+      "price": 55000,
+      "oldPrice": null,
+      "currency": "UZS",
+      "image": "/images/menu/19_new_york_cheesecake.jpg",
+      "weight": "190 g",
+      "calories": "≈ 510 kcal",
+      "ingredients": "Cream cheese, pechenye asosi, vanil, rezavor sousi",
+      "categoryId": "local",
+      "available": true,
+      "sourceId": "sofa-reference"
+    },
     {
       "id": "truffle-fettuccine",
       "slug": "truffle-fettuccine",
