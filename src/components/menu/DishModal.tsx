@@ -104,9 +104,14 @@ export function DishModal({ dish, category, onClose, onAdd }: DishModalProps) {
               <div className="dish-dialog-copy">
                 <p className="dish-dialog-category">{category}</p>
                 <h2 id={title}>{dish.name}</h2>
-                {dish.description && <p>{dish.description}</p>}
-                {dish.ingredients && <p><strong>Tarkibi</strong> {dish.ingredients}</p>}
-                {dish.weight && <p className="dish-dialog-weight">{dish.weight}</p>}
+                {dish.ingredients && (
+                  <p className="dish-dialog-ingredients"><strong>Tarkibi:</strong> {dish.ingredients}</p>
+                )}
+                <div className="dish-dialog-meta">
+                  {dish.weight && <span>{dish.weight}</span>}
+                  {dish.calories && <span>{dish.calories}</span>}
+                </div>
+                {dish.description && <p className="dish-dialog-description">{dish.description}</p>}
                 {dish.available === false && <p>Hozir mavjud emas.</p>}
               </div>
             </div>
