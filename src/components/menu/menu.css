@@ -79,7 +79,7 @@
 .menu-motion-card {
   position: relative;
   min-width: 0;
-  aspect-ratio: 3 / 4.15;
+  aspect-ratio: 3 / 3.85;
   overflow: hidden;
   border: 1px solid #d9d4c8;
   border-radius: 18px;
@@ -219,7 +219,7 @@
 .menu-dish {
   position: relative;
   min-width: 0;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 4 / 4.6;
   overflow: hidden;
   border: 1px solid #ded8cb;
   border-radius: 20px;
@@ -391,14 +391,14 @@
 
 @media (max-width: 980px) {
   .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .menu-motion-track { overflow-x: auto; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(190px, 29vw); padding-bottom: 5px; scroll-snap-type: x proximity; }
+  .menu-motion-track { overflow-x: auto; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(180px, 27vw); padding-bottom: 5px; scroll-snap-type: x proximity; }
 }
 
 @media (max-width: 700px) {
   .menu-page { padding-top: 18px; padding-bottom: 150px; }
   .menu-motion-heading { align-items: end; gap: 12px; }
   .menu-motion-tools span { display: none; }
-  .menu-motion-track { grid-auto-columns: minmax(170px, 64vw); }
+  .menu-motion-track { grid-auto-columns: minmax(158px, 56vw); }
   .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .menu-dish { border-radius: 15px; }
   .menu-dish-overlay { inset: auto 55px 11px 11px; }
