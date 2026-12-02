@@ -65,10 +65,33 @@ jobs:
 
           download_page             "https://commons.wikimedia.org/wiki/File:Cooking_Pilaf.webm"             "public/videos/menu/menu-pilaf.mp4" 5.7
 
+      - name: Add requested Wikimedia wok and rice videos
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .tmp/tavreno-videos public/videos/menu
+          curl --fail --location --retry 4 --retry-delay 3 --user-agent "TavrenoMediaImporter/1.0 (Wikimedia Commons attribution)" \
+            "https://upload.wikimedia.org/wikipedia/commons/8/82/Cuisine_au_wok_au_Sun_Sep_%28Beynost%29.webm" \
+            -o .tmp/tavreno-videos/wok.webm
+          curl --fail --location --retry 4 --retry-delay 3 --user-agent "TavrenoMediaImporter/1.0 (Wikimedia Commons attribution)" \
+            "https://upload.wikimedia.org/wikipedia/commons/2/2b/Cooking_Chicken_and_Rice.webm" \
+            -o .tmp/tavreno-videos/chicken-rice.webm
+
+          ffmpeg -y -ss 3 -i .tmp/tavreno-videos/wok.webm -t 6 -an \
+            -vf "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,format=yuv420p" \
+            -c:v libx264 -preset medium -crf 24 -movflags +faststart public/videos/menu/menu-wok-fire.mp4
+          ffmpeg -y -ss 2 -i .tmp/tavreno-videos/chicken-rice.webm -t 6 -an \
+            -vf "scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,format=yuv420p" \
+            -c:v libx264 -preset medium -crf 24 -movflags +faststart public/videos/menu/menu-chicken-rice.mp4
+          test -s public/videos/menu/menu-wok-fire.mp4
+          test -s public/videos/menu/menu-chicken-rice.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 public/videos/menu/menu-wok-fire.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 public/videos/menu/menu-chicken-rice.mp4
+
       - name: Verify outputs
         run: |
           set -euo pipefail
-          for file in public/videos/menu/menu-{plating,pasta,pizza,plov,pilaf}.mp4; do
+          for file in public/videos/menu/menu-{plating,pasta,pizza,plov,pilaf,wok-fire,chicken-rice}.mp4; do
             test -s "$file"
             ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$file"
           done
@@ -99,6 +122,19 @@ jobs:
 
           Both Wikimedia videos are licensed CC BY-SA 4.0. The derivatives are cropped,
           muted and transcoded to H.264 MP4 for the TAVRENO menu motion board.
+
+          ## Wikimedia Commons — CC0 1.0
+          - menu-wok-fire.mp4: "Cuisine au wok au Sun Sep (Beynost).webm"
+            Author: Benoît Prieur; source:
+            https://commons.wikimedia.org/wiki/File:Cuisine_au_wok_au_Sun_Sep_(Beynost).webm
+            License: https://creativecommons.org/publicdomain/zero/1.0/
+          - menu-chicken-rice.mp4: "Cooking Chicken and Rice.webm"
+            Author: Alabama Extension; source:
+            https://commons.wikimedia.org/wiki/File:Cooking_Chicken_and_Rice.webm
+            License displayed: CC0 1.0. Commons indicates license review is still needed;
+            verify source provenance before long-term commercial use.
+            https://creativecommons.org/publicdomain/zero/1.0/
+          Both are cropped, muted H.264 MP4 derivatives of the original WebM files.
 
           The previous street-side "Suya on fire" clip was removed from production.
           EOF
