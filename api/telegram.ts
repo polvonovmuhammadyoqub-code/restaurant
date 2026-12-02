@@ -106,7 +106,7 @@ function messageFor(body: unknown, timestamp: number): string | null {
       name && `Ism: ${name}`,
       phone && `Telefon: ${phone}`,
       `Xabar:\n${message}`,
-      'Manba: SOFRA website',
+      'Manba: TAVRENO website',
     ].filter(Boolean).join('\n\n');
   }
 
@@ -129,7 +129,7 @@ function messageFor(body: unknown, timestamp: number): string | null {
     `Mehmonlar soni: ${draft.guests}`,
     hall && `Zal: ${hall.name}`,
     note && `Izoh: ${note}`,
-    'Manba: SOFRA website',
+    'Manba: TAVRENO website',
   ].filter(Boolean).join('\n');
 }
 
