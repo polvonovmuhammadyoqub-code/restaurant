@@ -10,6 +10,7 @@ export function MenuVideoHero() {
   const [inView, setInView] = useState(true);
   const [interacting, setInteracting] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
+  const interactionTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -19,20 +20,39 @@ export function MenuVideoHero() {
     return () => observer.disconnect();
   }, []);
 
+  // A slow, continuous marquee: no interval, pauses, or snap between cards.
   useEffect(() => {
     const track = trackRef.current;
     if (!track || paused || reduceMotion || !inView || interacting || menuVideos.length < 2) return;
 
-    const timer = window.setInterval(() => {
-      if (document.hidden || track.scrollWidth <= track.clientWidth + 2) return;
-      const card = track.querySelector<HTMLElement>('.menu-motion-card');
-      if (!card) return;
-      const step = card.getBoundingClientRect().width + 12;
-      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
-      track.scrollTo({ left: atEnd ? 0 : Math.min(track.scrollLeft + step, track.scrollWidth), behavior: 'smooth' });
-    }, 3400);
-    return () => window.clearInterval(timer);
+    let frame = 0;
+    let previous = 0;
+    const pixelsPerSecond = 22;
+
+    const tick = (now: number) => {
+      if (previous && !document.hidden) {
+        const elapsed = Math.min((now - previous) / 1000, 0.05);
+        const halfway = track.scrollWidth / 2;
+        if (halfway > 0) {
+          track.scrollLeft += pixelsPerSecond * elapsed;
+          if (track.scrollLeft >= halfway) track.scrollLeft -= halfway;
+        }
+      }
+      previous = now;
+      frame = window.requestAnimationFrame(tick);
+    };
+    frame = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(frame);
   }, [paused, reduceMotion, inView, interacting]);
+
+  useEffect(() => () => {
+    if (interactionTimeoutRef.current !== null) window.clearTimeout(interactionTimeoutRef.current);
+  }, []);
+
+  const resumeAfterTouch = () => {
+    if (interactionTimeoutRef.current !== null) window.clearTimeout(interactionTimeoutRef.current);
+    interactionTimeoutRef.current = window.setTimeout(() => setInteracting(false), 1200);
+  };
 
   const PauseIcon = paused ? Play : Pause;
 
@@ -73,10 +93,12 @@ export function MenuVideoHero() {
           if (!event.currentTarget.contains(event.relatedTarget)) setInteracting(false);
         }}
         onTouchStart={() => setInteracting(true)}
-        onTouchEnd={() => setInteracting(false)}
+        onTouchEnd={resumeAfterTouch}
+        onTouchCancel={resumeAfterTouch}
       >
-        {menuVideos.map(({ slide, label }) => (
-          <article className="menu-motion-card" key={slide.src}>
+        {[...menuVideos, ...menuVideos].map(({ slide, label }, index) => (
+          <article className="menu-motion-card" key={`${slide.src}-${index}`}
+            aria-hidden={index >= menuVideos.length ? true : undefined}>
             <VideoCarousel
               slides={[slide]}
               still={slide.poster}
