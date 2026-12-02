@@ -27,11 +27,27 @@ function video(name: string): VideoSlide {
 export const heroVideos = ['hero-1', 'hero-2', 'hero-3', 'food-1'].map(video);
 export const foodVideos = ['food-1', 'food-2', 'food-3'].map(video);
 
-const menuPlaylist = ['menu-plating', 'menu-pasta', 'menu-plov', 'menu-pizza', 'menu-pilaf'];
 const availableMenuVideos = new Set(__TAVRENO_MENU_VIDEOS__);
 
+const menuSources: Array<{ local: string; fallback?: string }> = [
+  { local: 'menu-plating.mp4' },
+  { local: 'menu-pasta.mp4' },
+  {
+    local: 'menu-plov.mp4',
+    fallback: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Cooking_Plov.webm',
+  },
+  { local: 'menu-pizza.mp4' },
+  {
+    local: 'menu-pilaf.mp4',
+    fallback: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Cooking_Pilaf.webm',
+  },
+];
+
 export const menuVideoPoster = '/images/menu/01_truffle_fettuccine.jpg';
-export const menuVideos: VideoSlide[] = menuPlaylist
-  .map((name) => `${name}.mp4`)
-  .filter((file) => availableMenuVideos.has(file))
-  .map((file) => ({ src: `/videos/menu/${file}` }));
+export const menuVideos: VideoSlide[] = menuSources
+  .map(({ local, fallback }) => {
+    if (availableMenuVideos.has(local)) return { src: `/videos/menu/${local}` };
+    if (fallback) return { src: fallback };
+    return null;
+  })
+  .filter((slide): slide is VideoSlide => Boolean(slide));
