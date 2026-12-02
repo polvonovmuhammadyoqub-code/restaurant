@@ -110,6 +110,7 @@ export function VideoCarousel({
   still,
   className = hero ? 'hero-video' : 'food-video',
   showIndicators = false,
+  pausePlayback = false,
 }: {
   slides: readonly VideoSlide[];
   hero?: boolean;
@@ -117,6 +118,7 @@ export function VideoCarousel({
   still?: string;
   className?: string;
   showIndicators?: boolean;
+  pausePlayback?: boolean;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState(() => {
@@ -144,7 +146,7 @@ export function VideoCarousel({
   const currentDrawn = Boolean(currentSrc && statuses[currentSrc]?.drawn);
   const currentPlaying = Boolean(currentSrc && statuses[currentSrc]?.playing);
   const incomingDrawn = Boolean(stage === 'advance' && nextSrc && statuses[nextSrc]?.drawn);
-  const enablePlayback = viewport.visible && tabVisible && !reducedMotion && !blocked && !paused;
+  const enablePlayback = viewport.visible && tabVisible && !reducedMotion && !blocked && !paused && !pausePlayback;
   const showClips = viewport.seen && !reducedMotion && !blocked;
   const needsStill = !showClips || !(currentDrawn || incomingDrawn);
   const matchingPoster = current?.poster ?? slides[index]?.poster ?? still;

@@ -42,13 +42,38 @@
   color: #153226;
   font: 600 clamp(2.4rem, 5vw, 4rem) / .95 var(--serif);
 }
-.menu-motion-heading > span { color: #736f65; font-size: .78rem; }
+.menu-motion-tools { display: flex; align-items: center; gap: 12px; color: #736f65; font-size: .78rem; }
+.menu-motion-pause {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #d9d4c8;
+  border-radius: 50%;
+  background: #fdfbf6;
+  color: #153226;
+  cursor: pointer;
+}
+.menu-motion-pause:hover { background: #ede9de; }
 
 .menu-motion-track {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
   overflow: hidden;
+}
+.menu-motion-track:focus-visible { outline-offset: 3px; }
+
+@media (min-width: 981px) {
+  .menu-motion-track:has(> :nth-child(6)) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 60px) / 5.4);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+  }
 }
 
 .menu-motion-card {
@@ -60,6 +85,7 @@
   border-radius: 18px;
   background: #ddd8cd;
   box-shadow: 0 8px 22px #362b1a12;
+  scroll-snap-align: start;
 }
 
 .menu-motion-video { position: absolute; inset: 0; }
@@ -83,6 +109,7 @@
   color: #fff;
   font-size: .84rem;
   font-weight: 780;
+  line-height: 1.3;
   text-shadow: 0 2px 12px #0008;
 }
 
@@ -365,13 +392,12 @@
 @media (max-width: 980px) {
   .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .menu-motion-track { overflow-x: auto; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(190px, 29vw); padding-bottom: 5px; scroll-snap-type: x proximity; }
-  .menu-motion-card { scroll-snap-align: start; }
 }
 
 @media (max-width: 700px) {
   .menu-page { padding-top: 18px; padding-bottom: 150px; }
-  .menu-motion-heading { align-items: start; }
-  .menu-motion-heading > span { display: none; }
+  .menu-motion-heading { align-items: end; gap: 12px; }
+  .menu-motion-tools span { display: none; }
   .menu-motion-track { grid-auto-columns: minmax(170px, 64vw); }
   .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .menu-dish { border-radius: 15px; }

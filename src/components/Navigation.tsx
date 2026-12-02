@@ -4,6 +4,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { restaurant } from '../config/restaurant';
 import { useCart } from '../features/cart/CartContext';
 import { CartCountBadge } from '../features/cart/CartCountBadge';
+import { aboutSectionHash } from './about/AboutSection';
 import { hasContactSection } from './contact/ContactSection';
 
 const desktop = [
@@ -44,6 +45,7 @@ export function Navigation() {
           <Link className="brand-link" to="/" aria-label={`${restaurant.restaurantName} bosh sahifasi`}><Brand /></Link>
           <nav className="desktop-nav" aria-label="Asosiy navigatsiya">
             {desktop.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
+            <Link to={`/${aboutSectionHash}`} aria-current={pathname === '/' && hash === aboutSectionHash ? 'location' : undefined}>Restoran haqida</Link>
             {hasContactSection && (
               <Link to="/#boglanish" aria-current={pathname === '/' && hash === '#boglanish' ? 'location' : undefined}>Bog‘lanish</Link>
             )}

@@ -6,6 +6,7 @@ import '@fontsource-variable/cormorant-garamond';
 import '@fontsource-variable/manrope';
 import { Navigation } from './components/Navigation';
 import { HomePage } from './components/HomePage';
+import { aboutSectionHash } from './components/about/AboutSection';
 import { NotFound } from './components/site/NotFound';
 import { SiteErrorBoundary } from './components/site/SiteErrorBoundary';
 import { SiteFooter } from './components/site/SiteFooter';
@@ -25,7 +26,9 @@ function RouteContent({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     const anchor = hash && document.getElementById(hash.slice(1));
     if (anchor) {
-      anchor.scrollIntoView({ block: 'start' });
+      const smooth = hash === aboutSectionHash && previousPath.current === pathname &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      anchor.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
       anchor.focus({ preventScroll: true });
     } else if (previousPath.current !== pathname) {
       window.scrollTo(0, 0);

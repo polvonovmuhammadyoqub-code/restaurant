@@ -78,19 +78,33 @@ Export short H.264 MP4 clips. Use 1920×1080 for a landscape source or 1080×192
 
 Media paths are managed in [media.ts](src/config/media.ts). After adding files, build again so the deployment includes them. Restart the local dev server after adding posters so it detects them.
 
-## Menu video hero
+## Menu motion board
 
-The menu playlist reads these local files in order. Add licensed or restaurant-owned footage and rebuild to pick up new files. Missing clips are skipped, and the menu shows its steak photo when playback is unavailable or reduced motion is enabled.
+The menu board loops each visible tile independently. Add licensed or restaurant-owned footage and rebuild to pick up new files. Missing clips are skipped. The board uses a matching WebP still from `public/videos/posters/` if playback is unavailable or reduced motion is enabled.
 
 | Scene | Local file |
 | --- | --- |
-| Steak on the grill | `public/videos/menu/menu-steak.mp4` |
+| Wok fire | `public/videos/menu/menu-wok-fire.mp4` |
 | Chef plating | `public/videos/menu/menu-plating.mp4` |
 | Pasta | `public/videos/menu/menu-pasta.mp4` |
+| Chicken and rice | `public/videos/menu/menu-chicken-rice.mp4` |
 | Pizza | `public/videos/menu/menu-pizza.mp4` |
-| Finished plate or table | `public/videos/menu/menu-table.mp4` |
+| Palov | `public/videos/menu/menu-pilaf.mp4` |
 
-Use horizontal 16:9 footage up to 1080p. Trim to 5–7 seconds and export H.264 MP4 with yuv420p, fast start, and no audio. Aim for 2–8 MB per clip and verify the centered mobile crop before publishing. Record the original source page and applicable license for each stock clip when adding it.
+Trim clips to 5–7 seconds and export H.264 MP4 up to 1080p with yuv420p, fast start, and no audio. Check the centered crop in the vertical tiles. Record the original source page and applicable license in [SOURCES.md](public/videos/menu/SOURCES.md).
+
+## Restaurant story photos
+
+Add the following files to `public/images/about/` as WebP or JPG, then rebuild. The main image and the four cards use existing menu photos until their replacements are available. The open kitchen feature appears after its own image is added.
+
+| File basename | Source |
+| --- | --- |
+| `restaurant-interior` | [Restaurant interior](https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80) |
+| `chef-mahorati` | [Shef mahorati](https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=800&q=80) |
+| `oltin-set` | [Oltin Set](https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80) |
+| `silk-road-dinner` | [Silk Road Dinner](https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80) |
+| `royal-tasting` | [Royal Tasting](https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80) |
+| `tavreno-chef-counter` | Supplied `golden_hour_at_the_chef_s_counter.png` |
 
 ## Stock demo videos
 

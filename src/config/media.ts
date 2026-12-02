@@ -1,5 +1,6 @@
 declare const __SOFRA_VIDEO_POSTERS__: readonly string[];
 declare const __TAVRENO_MENU_VIDEOS__: readonly string[];
+declare const __TAVRENO_ABOUT_IMAGES__: readonly string[];
 
 export type VideoSlide = { src: string; poster?: string; objectPosition?: string };
 
@@ -29,25 +30,36 @@ export const foodVideos = ['food-1', 'food-2', 'food-3'].map(video);
 
 const availableMenuVideos = new Set(__TAVRENO_MENU_VIDEOS__);
 
-const menuSources: Array<{ local: string; fallback?: string }> = [
-  { local: 'menu-plating.mp4' },
-  { local: 'menu-pasta.mp4' },
-  {
-    local: 'menu-plov.mp4',
-    fallback: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Cooking_Plov.webm',
-  },
-  { local: 'menu-pizza.mp4' },
-  {
-    local: 'menu-pilaf.mp4',
-    fallback: 'https://commons.wikimedia.org/wiki/Special:Redirect/file/Cooking_Pilaf.webm',
-  },
+const menuSources = [
+  { file: 'menu-wok-fire.mp4', label: 'Jonli Olov va Wok Mahorati' },
+  { file: 'menu-plating.mp4', label: 'Shef bezagi' },
+  { file: 'menu-pasta.mp4', label: 'Fettuccine' },
+  { file: 'menu-chicken-rice.mp4', label: 'Qozon Oshining Sehrli Damlanishi' },
+  { file: 'menu-pizza.mp4', label: 'Pizza' },
+  { file: 'menu-pilaf.mp4', label: 'Palov' },
 ];
 
-export const menuVideoPoster = '/images/menu/01_truffle_fettuccine.jpg';
-export const menuVideos: VideoSlide[] = menuSources
-  .map(({ local, fallback }) => {
-    if (availableMenuVideos.has(local)) return { src: `/videos/menu/${local}` };
-    if (fallback) return { src: fallback };
-    return null;
-  })
-  .filter((slide): slide is VideoSlide => Boolean(slide));
+// Keep the second existing palov tile until both new scenes are available.
+if (!availableMenuVideos.has('menu-wok-fire.mp4') || !availableMenuVideos.has('menu-chicken-rice.mp4')) {
+  menuSources.splice(3, 0, { file: 'menu-plov.mp4', label: 'Osh palov' });
+}
+
+export const menuVideos = menuSources
+  .filter(({ file }) => availableMenuVideos.has(file))
+  .map(({ file, label }) => {
+    const frame = file.replace(/\.mp4$/, '.webp');
+    return {
+      label,
+      slide: {
+        src: `/videos/menu/${file}`,
+        poster: availablePosters.has(frame) ? `/videos/posters/${frame}` : undefined,
+      },
+    };
+  });
+
+const availableAboutImages = new Set(__TAVRENO_ABOUT_IMAGES__);
+
+export function getAboutImage(name: string): string | undefined {
+  const asset = [`${name}.webp`, `${name}.jpg`].find((file) => availableAboutImages.has(file));
+  return asset && `/images/about/${asset}`;
+}

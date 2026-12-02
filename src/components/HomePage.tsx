@@ -4,12 +4,13 @@ import { FeedbackSection } from './FeedbackSection';
 import { Hero } from './Hero';
 import { HomeSections } from './HomeSections';
 import { SplashScreen } from './SplashScreen';
+import { AboutSection } from './about/AboutSection';
 
 const storageKey = 'sofra-intro';
 let visitedHome = false;
 
 function shouldPlayIntro() {
-  if (visitedHome || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  if (visitedHome || window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   try {
     return !sessionStorage.getItem(storageKey);
   } catch {
@@ -36,6 +37,7 @@ export function HomePage() {
       {introActive && <SplashScreen onComplete={() => setIntroPending(false)} />}
       <Hero revealed={!introActive} />
       <FeedbackSection />
+      <AboutSection />
       <HomeSections />
     </>
   );

@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { restaurant } from '../../config/restaurant';
+import { aboutSectionHash } from '../about/AboutSection';
 import { ContactSection, hasContactSection } from '../contact/ContactSection';
 import './site-footer.css';
 
@@ -8,6 +9,7 @@ const footerLinks = [
   { to: '/menu', label: 'Menyu' },
   { to: '/reservation', label: 'Stol band qilish' },
   { to: '/delivery', label: 'Yetkazib berish' },
+  { to: `/${aboutSectionHash}`, label: 'Restoran haqida' },
 ];
 
 export function SiteFooter() {
