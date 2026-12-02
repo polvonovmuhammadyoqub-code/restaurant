@@ -32,6 +32,7 @@ const availableMenuVideos = new Set(__TAVRENO_MENU_VIDEOS__);
 
 const menuSources = [
   { file: 'menu-wok-fire.mp4', label: 'Jonli Olov va Wok Mahorati' },
+  { file: 'menu-chef-cooking.mp4', label: 'Shef mahorati' },
   { file: 'menu-plating.mp4', label: 'Shef bezagi' },
   { file: 'menu-pasta.mp4', label: 'Fettuccine' },
   { file: 'menu-chicken-rice.mp4', label: 'Qozon Oshining Sehrli Damlanishi' },
