@@ -19,13 +19,10 @@ jobs:
           ref: work
           fetch-depth: 0
 
-      - name: Install video downloader
+      - name: Install tools
         run: |
           python -m pip install --upgrade pip
           python -m pip install yt-dlp
-
-      - name: Install ffmpeg
-        run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
@@ -33,121 +30,87 @@ jobs:
         run: |
           mkdir -p public/videos/menu
           mkdir -p .tmp/tavreno-videos
+          rm -f public/videos/menu/menu-steak.mp4
 
-      - name: Download Mixkit videos with Wikimedia fallbacks
+      - name: Download and optimize menu videos
         shell: bash
         run: |
           set -euo pipefail
 
-          download_mixkit() {
+          download_page() {
             local page_url="$1"
-            local fallback_url="$2"
-            local output="$3"
+            local output="$2"
+            local duration="${3:-6}"
             local tmp=".tmp/tavreno-videos/$(basename "$output" .mp4)-source"
 
-            echo "Trying Mixkit: $page_url"
-            if yt-dlp --no-playlist --no-warnings --merge-output-format mp4 -f "bestvideo[ext=mp4]/best[ext=mp4]/best" -o "$tmp.%(ext)s" "$page_url"; then
-              src="$(find .tmp/tavreno-videos -maxdepth 1 -type f -name "$(basename "$output" .mp4)-source.*" | head -n1)"
-            else
-              src=""
-            fi
+            rm -f "$tmp".*
+            yt-dlp --no-playlist --no-warnings --merge-output-format mp4               -f "bestvideo[height<=1080]/best[height<=1080]/best"               -o "$tmp.%(ext)s" "$page_url"
 
-            if [ -z "${src:-}" ] || [ ! -s "$src" ]; then
-              echo "Mixkit parsing failed; using Wikimedia Commons fallback."
-              src="$tmp.webm"
-              curl -L --fail --retry 3 "$fallback_url" -o "$src"
-            fi
+            src="$(find .tmp/tavreno-videos -maxdepth 1 -type f -name "$(basename "$output" .mp4)-source.*" | head -n1)"
+            test -n "$src"
+            test -s "$src"
 
-            ffmpeg -y -i "$src" -t 6 -an \
-              -vf "scale=1920:-2:force_original_aspect_ratio=decrease,crop='min(iw,1920)':'min(ih,1080)',format=yuv420p" \
-              -c:v libx264 -preset medium -crf 23 -movflags +faststart "$output"
+            ffmpeg -y -i "$src" -t "$duration" -an               -vf "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,format=yuv420p"               -c:v libx264 -preset medium -crf 23 -movflags +faststart "$output"
           }
 
-          download_commons() {
-            local url="$1"
-            local output="$2"
-            local start="${3:-0}"
-            local duration="${4:-6}"
-            local tmp=".tmp/tavreno-videos/$(basename "$output" .mp4).webm"
+          # Mixkit Stock Video Free License.
+          download_page             "https://mixkit.co/free-stock-video/close-shot-of-a-chefs-plate-just-finished-43035/"             "public/videos/menu/menu-plating.mp4" 6
 
-            curl -L --fail --retry 3 "$url" -o "$tmp"
+          download_page             "https://mixkit.co/free-stock-video/fork-in-fettuccine-2433/"             "public/videos/menu/menu-pasta.mp4" 6
 
-            ffmpeg -y -ss "$start" -i "$tmp" -t "$duration" -an \
-              -vf "scale=1920:-2:force_original_aspect_ratio=decrease,crop='min(iw,1920)':'min(ih,1080)',format=yuv420p" \
-              -c:v libx264 -preset medium -crf 23 -movflags +faststart "$output"
-          }
+          download_page             "https://mixkit.co/free-stock-video/putting-sauce-on-pizza-dough-42473/"             "public/videos/menu/menu-pizza.mp4" 6
 
-          # Mixkit Stock Video Free License clips.
-          download_mixkit \
-            "https://mixkit.co/free-stock-video/close-shot-of-a-chefs-plate-just-finished-43035/" \
-            "https://upload.wikimedia.org/wikipedia/commons/6/6a/Cooking_Plov.webm" \
-            "public/videos/menu/menu-plating.mp4"
+          # Wikimedia Commons: high-quality Uzbekistan palov clips.
+          download_page             "https://commons.wikimedia.org/wiki/File:Cooking_Plov.webm"             "public/videos/menu/menu-plov.mp4" 4.7
 
-          download_mixkit \
-            "https://mixkit.co/free-stock-video/fork-in-fettuccine-2433/" \
-            "https://upload.wikimedia.org/wikipedia/commons/7/7e/Pot_of_pasta_boiling.webm" \
-            "public/videos/menu/menu-pasta.mp4"
-
-          download_mixkit \
-            "https://mixkit.co/free-stock-video/putting-sauce-on-pizza-dough-42473/" \
-            "https://upload.wikimedia.org/wikipedia/commons/2/22/Bubbling_baking_pizza.webm" \
-            "public/videos/menu/menu-pizza.mp4"
-
-          # Wikimedia Commons clips.
-          download_commons \
-            "https://upload.wikimedia.org/wikipedia/commons/9/95/Suya_on_fire_01.webm" \
-            "public/videos/menu/menu-steak.mp4" 8 6
-
-          download_commons \
-            "https://upload.wikimedia.org/wikipedia/commons/7/76/Plated_Chicken_with_potatoes_and_Grilled_Whole_Chicken_with_Yam_Chips.webm" \
-            "public/videos/menu/menu-table.mp4" 0 6
+          download_page             "https://commons.wikimedia.org/wiki/File:Cooking_Pilaf.webm"             "public/videos/menu/menu-pilaf.mp4" 5.7
 
       - name: Verify outputs
         run: |
           set -euo pipefail
-          for file in public/videos/menu/menu-{steak,plating,pasta,pizza,table}.mp4; do
+          for file in public/videos/menu/menu-{plating,pasta,pizza,plov,pilaf}.mp4; do
             test -s "$file"
             ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 "$file"
           done
+          test ! -e public/videos/menu/menu-steak.mp4
 
       - name: Add source and license notes
         run: |
           cat > public/videos/menu/SOURCES.md <<'EOF'
           # TAVRENO menu video sources
 
-          The website uses locally hosted, web-optimized derivatives.
+          The menu motion board uses locally hosted, muted, H.264 web derivatives.
 
-          ## Mixkit Stock Video Free License sources
-          - menu-plating.mp4: "Close shot of a chef's plate just finished" — https://mixkit.co/free-stock-video/close-shot-of-a-chefs-plate-just-finished-43035/
-          - menu-pasta.mp4: "Fork in fettuccine" — https://mixkit.co/free-stock-video/fork-in-fettuccine-2433/
-          - menu-pizza.mp4: "Putting sauce on pizza dough" — https://mixkit.co/free-stock-video/putting-sauce-on-pizza-dough-42473/
-          - Mixkit Stock Video Free License: https://mixkit.co/license/modal/videoFree/
+          ## Mixkit Stock Video Free License
+          - menu-plating.mp4: "Close shot of a chef's plate just finished"
+            https://mixkit.co/free-stock-video/close-shot-of-a-chefs-plate-just-finished-43035/
+          - menu-pasta.mp4: "Fork in fettuccine"
+            https://mixkit.co/free-stock-video/fork-in-fettuccine-2433/
+          - menu-pizza.mp4: "Putting sauce on pizza dough"
+            https://mixkit.co/free-stock-video/putting-sauce-on-pizza-dough-42473/
+          - License:
+            https://mixkit.co/license/modal/videoFree/
 
-          If a Mixkit page could not be parsed during import, the workflow used the listed Wikimedia Commons fallback for that slot.
-
-          ## Wikimedia Commons sources / fallbacks
-          - menu-steak.mp4: "Suya on fire 01.webm", DaSupremo — CC BY-SA 4.0
-            https://commons.wikimedia.org/wiki/File:Suya_on_fire_01.webm
-          - menu-table.mp4: "Plated Chicken with potatoes and Grilled Whole Chicken with Yam Chips.webm", Uthman salma — CC0 1.0
-            https://commons.wikimedia.org/wiki/File:Plated_Chicken_with_potatoes_and_Grilled_Whole_Chicken_with_Yam_Chips.webm
-          - plating fallback: "Cooking Plov.webm", Lokk1y — CC BY-SA 4.0
+          ## Wikimedia Commons — CC BY-SA 4.0
+          - menu-plov.mp4: "Cooking Plov.webm" by Lokk1y, Uzbekistan, 2026
             https://commons.wikimedia.org/wiki/File:Cooking_Plov.webm
-          - pasta fallback: "Pot of pasta boiling.webm", Anselm Schüler — CC BY-SA 4.0
-            https://commons.wikimedia.org/wiki/File:Pot_of_pasta_boiling.webm
-          - pizza fallback: "Bubbling baking pizza.webm", Ruth Hartnup — CC BY 2.0
-            https://commons.wikimedia.org/wiki/File:Bubbling_baking_pizza.webm
+          - menu-pilaf.mp4: "Cooking Pilaf.webm" by Lokk1y, Uzbekistan, 2026
+            https://commons.wikimedia.org/wiki/File:Cooking_Pilaf.webm
 
-          Video derivatives are trimmed, muted and transcoded to H.264 MP4 for web playback.
+          Both Wikimedia videos are licensed CC BY-SA 4.0. The derivatives are cropped,
+          muted and transcoded to H.264 MP4 for the TAVRENO menu motion board.
+
+          The previous street-side "Suya on fire" clip was removed from production.
           EOF
 
       - name: Commit imported videos
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/videos/menu
+          git add -A public/videos/menu
           if git diff --cached --quiet; then
             echo "No media changes to commit."
             exit 0
           fi
-          git commit -m "chore: add Tavreno licensed menu videos"
+          git commit -m "chore: replace street clip with premium food videos"
           git push origin work
