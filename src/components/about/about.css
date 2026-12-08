@@ -28,6 +28,8 @@
   color: #f5f1e8;
   font-size: clamp(2.85rem, 5vw, 5.5rem);
   line-height: .94;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 .about-copy > p:not(.home-eyebrow) {
   max-width: 42ch;
@@ -57,6 +59,7 @@
   margin: 0;
   color: #f5f1e8;
   font: 600 clamp(1.5rem, 2.65vw, 2.55rem) / 1 var(--serif);
+  overflow-wrap: anywhere;
 }
 .about-feature p { margin: 8px 0 0; font-size: .83rem; line-height: 1.6; }
 

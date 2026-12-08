@@ -2,6 +2,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
   min-height: 100svh;
   margin-top: calc(-1 * var(--header));
@@ -147,6 +148,8 @@
   font-size: clamp(3.25rem, 7.1vw, 7.3rem);
   line-height: .94;
   letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .home-sections p:not(.home-eyebrow) { max-width: 34ch; margin: 20px 0 13px; }
@@ -189,6 +192,7 @@
 
 .home-reservation {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
   min-height: clamp(320px, 40vw, 570px);
   margin-top: var(--section-gap);

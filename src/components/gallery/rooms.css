@@ -1,6 +1,6 @@
 .room-gallery { width: min(100% - var(--gutter) * 2, 1240px); margin: clamp(54px, 9vw, 126px) auto 0; }
 .room-gallery > header { border-top: 1px solid var(--line); padding-top: clamp(26px, 6vw, 64px); }
-.room-gallery h2 { font-size: clamp(2.85rem, 7vw, 6rem); line-height: .96; }
+.room-gallery h2 { font-size: clamp(2.65rem, 7vw, 6rem); line-height: .96; overflow-wrap: anywhere; hyphens: auto; }
 .room-gallery header p { margin: 12px 0 24px; }
 .room-gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2.5vw, 30px); }
 .room-gallery-card { min-width: 0; }

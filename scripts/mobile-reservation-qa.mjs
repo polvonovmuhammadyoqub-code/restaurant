@@ -39,7 +39,19 @@ async function shot(page, filename, locator) {
 
 async function checkWidth(page, width, path, errors) {
   const metrics = await page.evaluate(() => [innerWidth, document.documentElement.scrollWidth, document.body.scrollWidth]);
-  assert.ok(metrics[1] <= metrics[0] + 1 && metrics[2] <= metrics[0] + 1, `${browserName} ${width} ${path}: ${metrics}`);
+  if (metrics[1] > metrics[0] + 1 || metrics[2] > metrics[0] + 1) {
+    const outside = await page.evaluate(() => {
+      const range = document.createRange();
+      return Array.from(document.querySelectorAll('main *, .header *, .site-footer *')).flatMap((element) => {
+        if (element.closest('.menu-motion-track, .menu-filters')) return [];
+        range.selectNodeContents(element);
+        const box = range.getBoundingClientRect();
+        return box.right > innerWidth + 1 && box.width > 0
+          ? [`${element.tagName}.${element.getAttribute('class') ?? ''}=${Math.round(box.right)}`] : [];
+      }).slice(-12);
+    });
+    assert.fail(`${browserName} ${width} ${path}: ${metrics}; ${outside.join(', ')}`);
+  }
   assert.deepEqual(errors, [], `${browserName} ${width} ${path}`);
 }
 
