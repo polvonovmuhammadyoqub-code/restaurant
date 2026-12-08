@@ -22,6 +22,7 @@ export function RoomGallery() {
     <header>
       <h2 id="room-gallery-title">{t('Restoran atmosferasi')}</h2>
       <p>{t('Har bir uchrashuv uchun o‘ziga xos muhit.')}</p>
+      <p className="room-gallery-disclaimer">Namuna interyer fotosuratlari — TAVRENO xonalarining haqiqiy suratlari emas.</p>
     </header>
     <div className="room-gallery-grid">
       {rooms.map(({ id, name }, index) => (
@@ -34,6 +35,7 @@ export function RoomGallery() {
           <div className="room-gallery-copy">
             <h3>{t(name)}</h3>
             <p>{t(roomDetails[id].description)}</p>
+            {roomDetails[id].source && <a href={roomDetails[id].source} target="_blank" rel="noopener noreferrer" className="room-photo-credit">Foto: {roomDetails[id].credit}</a>}
             <Link className="button button-text" to={`/reservation?room=${id}`}>
               {t('Band qilish')} <ArrowRight size={17} aria-hidden="true" />
             </Link>
