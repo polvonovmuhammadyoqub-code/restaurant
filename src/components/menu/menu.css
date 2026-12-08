@@ -64,8 +64,9 @@
   display: flex;
   gap: 10px;
   overflow-x: auto;
-  padding: 0 max(0px, calc((100% - var(--tile-width)) / 2)) 6px;
-  scroll-snap-type: x mandatory;
+  padding: 0 0 6px;
+  scroll-snap-type: none;
+  scroll-behavior: auto;
   scrollbar-width: none;
 }
 .menu-motion-track::-webkit-scrollbar { display: none; }
@@ -81,7 +82,7 @@
   border-radius: 18px;
   background: #ddd8cd;
   box-shadow: 0 8px 22px #362b1a12;
-  scroll-snap-align: center;
+  scroll-snap-align: none;
 }
 
 .menu-motion-video { position: absolute; inset: 0; }
