@@ -2,6 +2,25 @@ import { reservationConfig } from '../config/reservation.ts';
 import type { ReservationDraft, ReservationErrors } from '../types/reservation.ts';
 import { normalizeOrderPhone } from './orderPhone.ts';
 
+const clock = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Tashkent', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+});
+
+export function restaurantTime(timestamp = Date.now()) {
+  const parts = Object.fromEntries(clock.formatToParts(timestamp).map(({ type, value }) => [type, Number(value)]));
+  return new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
+}
+
+export function normalizeTelegram(input: string): string | null {
+  const value = input.trim().replace(/^@/u, '');
+  return /^[a-z][a-z0-9_]{3,30}[a-z0-9]$/iu.test(value) ? `@${value.toLowerCase()}` : null;
+}
+
+export function reservationHall(id: string) {
+  return reservationConfig.halls.find((hall) => hall.id === id);
+}
+
 function twoDigits(value: number): string {
   return String(value).padStart(2, '0');
 }
@@ -46,12 +65,19 @@ export function getReservationSlots(date: string, now = new Date()): string[] {
   return slots;
 }
 
-export function validateReservation(draft: ReservationDraft, now = new Date()): ReservationErrors {
+export function validateReservation(draft: ReservationDraft, now = new Date(), currentFlow = false): ReservationErrors {
   const errors: ReservationErrors = {};
   const { minGuests, maxGuests, halls } = reservationConfig;
 
-  if (!draft.name.trim()) errors.name = 'Ismingizni kiriting.';
-  if (!normalizeOrderPhone(draft.phone)) errors.phone = 'Telefon raqamingizni to‘liq kiriting.';
+  if (!draft.name.trim() || draft.name.trim().length > 100 || /[\r\n]/u.test(draft.name)) errors.name = 'Ismingizni kiriting.';
+  const telegram = draft.telegram?.trim() ?? '';
+  if (!draft.phone.trim() && !telegram && currentFlow) {
+    errors.phone = 'Telefon yoki Telegram nomini kiriting.';
+    errors.telegram = errors.phone;
+  } else if ((!currentFlow || draft.phone.trim()) && !normalizeOrderPhone(draft.phone)) {
+    errors.phone = 'Telefon raqamingizni to‘liq kiriting.';
+  }
+  if (telegram && !normalizeTelegram(telegram)) errors.telegram = 'Telegram nomini @username shaklida kiriting.';
   if (!Number.isInteger(draft.guests) || draft.guests < minGuests || draft.guests > maxGuests) {
     errors.guests = `Mehmonlar soni ${minGuests} dan ${maxGuests} gacha bo‘lishi kerak.`;
   }
@@ -64,10 +90,14 @@ export function validateReservation(draft: ReservationDraft, now = new Date()): 
 
   if (!draft.time) {
     errors.time = 'Vaqtni tanlang.';
+  } else if (currentFlow && !reservationConfig.scheduleConfirmed) {
+    if (!Number.isFinite(clockMinutes(draft.time)) || (!errors.date && new Date(`${draft.date}T${draft.time}:00`) <= now)) {
+      errors.time = 'Kelajakdagi vaqtni tanlang.';
+    }
   } else if (!errors.date && !getReservationSlots(draft.date, now).includes(draft.time)) {
     errors.time = 'Ro‘yxatdagi vaqtni tanlang.';
   }
-  if (draft.hallId && !halls.some(({ id }) => id === draft.hallId)) {
+  if ((currentFlow || draft.hallId) && !halls.some(({ id }) => id === draft.hallId)) {
     errors.hallId = 'Ro‘yxatdagi zalni tanlang.';
   }
 

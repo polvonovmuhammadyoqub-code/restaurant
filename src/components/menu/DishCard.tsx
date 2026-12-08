@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Minus, Plus } from 'lucide-react';
 import type { MenuDish } from '../../types/menu';
@@ -13,6 +14,7 @@ export function DishCard({ dish, index, quantity, onOpen, onAdd, onIncrement, on
   onIncrement: () => void;
   onDecrement: () => void;
 }) {
+  const { language, locale, t } = useLanguage();
   const reduceMotion = useReducedMotion();
 
   return (
@@ -27,30 +29,30 @@ export function DishCard({ dish, index, quantity, onOpen, onAdd, onIncrement, on
       <button
         className="menu-open-dish"
         type="button"
-        aria-label={`Taom haqida ma’lumot: ${dish.name}`}
+        aria-label={`${t('Taom haqida ma’lumot')}: ${dish.name}`}
         onClick={onOpen}
       />
 
       <div className="menu-dish-overlay" aria-hidden="true">
         <h3>{dish.name}</h3>
-        {dish.price !== null && <span>{formatPrice(dish.price, dish.currency)}</span>}
+        {dish.price !== null && <span>{formatPrice(dish.price, dish.currency, language)}</span>}
       </div>
 
-      <div className="menu-quantity-control" aria-label={`${dish.name} miqdori`}>
+      <div className="menu-quantity-control" aria-label={`${t('Miqdor')}: ${dish.name}`}>
         {quantity > 0 ? (
           <>
             <motion.button
               type="button"
-              aria-label={`${dish.name} miqdorini kamaytirish`}
+              aria-label={`${t('Miqdorni kamaytirish')}: ${dish.name}`}
               onClick={onDecrement}
               whileTap={reduceMotion ? undefined : { scale: 0.92 }}
             >
               <Minus size={16} aria-hidden="true" />
             </motion.button>
-            <output aria-live="polite">{quantity}</output>
+            <output aria-live="polite">{new Intl.NumberFormat(locale).format(quantity)}</output>
             <motion.button
               type="button"
-              aria-label={`${dish.name} miqdorini oshirish`}
+              aria-label={`${t('Miqdorni oshirish')}: ${dish.name}`}
               onClick={onIncrement}
               whileTap={reduceMotion ? undefined : { scale: 0.92 }}
             >
@@ -61,7 +63,7 @@ export function DishCard({ dish, index, quantity, onOpen, onAdd, onIncrement, on
           <motion.button
             className="menu-add"
             type="button"
-            aria-label={`Savatga qo‘shish: ${dish.name}`}
+            aria-label={`${t('Savatga qo‘shish')}: ${dish.name}`}
             disabled={dish.available === false}
             onClick={onAdd}
             whileTap={reduceMotion ? undefined : { scale: 0.92 }}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { FeedbackSection } from './FeedbackSection';
 import { Hero } from './Hero';
+import { RoomGallery } from './gallery/RoomGallery';
 import { HomeSections } from './HomeSections';
 import { SplashScreen } from './SplashScreen';
 import { AboutSection } from './about/AboutSection';
@@ -38,6 +39,7 @@ export function HomePage() {
       <Hero revealed={!introActive} />
       <FeedbackSection />
       <AboutSection />
+      <RoomGallery />
       <HomeSections />
     </>
   );

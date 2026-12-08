@@ -1,8 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { createHash, randomBytes } from 'node:crypto';
 import { isIP } from 'node:net';
 import { reservationConfig } from '../src/config/reservation.ts';
 import { normalizeOrderPhone } from '../src/lib/orderPhone.ts';
-import { validateReservation } from '../src/lib/reservation.ts';
+import { normalizeTelegram, reservationHall, restaurantTime, validateReservation } from '../src/lib/reservation.ts';
 
 type TelegramRequest = IncomingMessage & { body?: unknown };
 type TelegramEnvironment = {
@@ -20,24 +21,13 @@ const bodyLimit = 16 * 1024;
 const maxRequests = 5;
 const rateWindow = 60_000;
 const rateLimitCapacity = 1_000;
-const reservationClock = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'Asia/Tashkent',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  second: '2-digit',
-  hourCycle: 'h23',
-});
-
 class LargeBodyError extends Error {}
 
-function answer(response: ServerResponse, status: number, error?: string) {
+function answer(response: ServerResponse, status: number, error?: string, reference?: string) {
   response.statusCode = status;
   response.setHeader('Content-Type', 'application/json; charset=utf-8');
   response.setHeader('Cache-Control', 'no-store');
-  response.end(JSON.stringify(error ? { ok: false, error } : { ok: true }));
+  response.end(JSON.stringify(error ? { ok: false, error } : { ok: true, ...(reference && { reference, status: 'pending' }) }));
 }
 
 function validOrigin(request: TelegramRequest) {
@@ -82,18 +72,12 @@ function field(input: unknown, limit: number, optional = false) {
   return text.length <= limit ? text : null;
 }
 
-function restaurantTime(timestamp: number) {
-  const parts = Object.fromEntries(reservationClock.formatToParts(timestamp).map(({ type, value }) => [type, Number(value)]));
-  // Use the restaurant's wall time with the same local-date rules as the form.
-  return new Date(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute, parts.second);
-}
-
-function messageFor(body: unknown, timestamp: number): string | null {
+function messageFor(body: unknown, timestamp: number, currentFlow: boolean): string | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const payload = body as Record<string, unknown>;
   const isFeedback = payload.kind === 'feedback';
   const name = field(payload.name, 100, isFeedback);
-  const phoneField = field(payload.phone, 40, isFeedback);
+  const phoneField = field(payload.phone, 40, isFeedback || currentFlow);
   if (name === null || name.includes('\n') || phoneField === null) return null;
   const phone = phoneField && normalizeOrderPhone(phoneField);
   if (phone === null) return null;
@@ -110,24 +94,28 @@ function messageFor(body: unknown, timestamp: number): string | null {
     ].filter(Boolean).join('\n\n');
   }
 
-  if (payload.kind !== 'reservation' || !name || !phone || typeof payload.guests !== 'number') return null;
+  if (payload.kind !== 'reservation' || !name || (!currentFlow && !phone) || typeof payload.guests !== 'number') return null;
+  const telegramField = field(payload.telegram, 40, true);
+  const telegram = telegramField && normalizeTelegram(telegramField);
+  if (telegram === null || (!currentFlow && telegram)) return null;
   const date = field(payload.date, 10);
   const time = field(payload.time, 5);
   const hallId = field(payload.hallId, 80, true);
-  const note = field(payload.note, 500, true);
+  const note = field(payload.note, currentFlow ? 400 : 500, true);
   if (!date || !time || hallId === null || note === null) return null;
 
-  const draft = { name, phone, guests: payload.guests, date, time, hallId, note };
-  if (Object.keys(validateReservation(draft, restaurantTime(timestamp))).length > 0) return null;
-  const hall = reservationConfig.halls.find(({ id }) => id === hallId);
+  const draft = { name, phone, telegram, guests: payload.guests, date, time, hallId, note };
+  if (Object.keys(validateReservation(draft, restaurantTime(timestamp), currentFlow)).length > 0) return null;
+  const hall = reservationHall(hallId);
   return [
     '📅 Yangi stol band qilish so‘rovi',
     `Ism: ${name}`,
-    `Telefon: ${phone}`,
+    phone && `Telefon: ${phone}`,
+    telegram && `Telegram: ${telegram}`,
     `Sana: ${date}`,
-    `Vaqt: ${time}${reservationConfig.scheduleConfirmed ? '' : ' (namuna jadval)'}`,
+    `Vaqt: ${time}${reservationConfig.scheduleConfirmed ? '' : currentFlow ? ' (tasdiqlanishi kerak)' : ' (namuna jadval)'}`,
     `Mehmonlar soni: ${draft.guests}`,
-    hall && `Zal: ${hall.name}`,
+    hall && `Zal: ${hall.name}${currentFlow ? ` (${hall.id})` : ''}`,
     note && `Izoh: ${note}`,
     'Manba: TAVRENO website',
   ].filter(Boolean).join('\n');
@@ -140,6 +128,23 @@ function caller(request: TelegramRequest) {
 
 export function createTelegramHandler({ send = fetch, env = process.env, now = Date.now }: HandlerOptions = {}) {
   const rates = new Map<string, { count: number; expires: number }>();
+  const requests = new Map<string, { fingerprint: string; expires: number; pending: Promise<boolean>; reference: string }>();
+  const requestLifetime = 24 * 60 * 60_000;
+
+  async function deliver(token: string, chat: string, message: string) {
+    try {
+      const result = await send(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: chat, text: message, link_preview_options: { is_disabled: true } }),
+        redirect: 'error',
+        signal: AbortSignal.timeout(8_000),
+      });
+      return result.ok && (await result.json())?.ok === true;
+    } catch {
+      return false;
+    }
+  }
 
   function rateAllowed(key: string, timestamp: number) {
     const previous = rates.get(key);
@@ -179,8 +184,20 @@ export function createTelegramHandler({ send = fetch, env = process.env, now = D
 
     const timestamp = now();
     let message: string | null;
+    let key: string | undefined;
+    let reservation: boolean;
     try {
-      message = messageFor(await readJson(request), timestamp);
+      const body = await readJson(request);
+      reservation = Boolean(body && typeof body === 'object' && 'kind' in body && body.kind === 'reservation');
+      const incoming = request.headers['idempotency-key'];
+      if (reservation && incoming !== undefined) {
+        if (typeof incoming !== 'string' || !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/iu.test(incoming)) {
+          answer(response, 400, 'invalid_input');
+          return;
+        }
+        key = incoming.toLowerCase();
+      }
+      message = messageFor(body, timestamp, Boolean(key));
     } catch (error) {
       if (error instanceof LargeBodyError) answer(response, 413, 'payload_too_large');
       else answer(response, 400, 'invalid_input');
@@ -198,28 +215,49 @@ export function createTelegramHandler({ send = fetch, env = process.env, now = D
       return;
     }
 
+    const fingerprint = createHash('sha256').update(message).digest('hex');
+    if (key) {
+      const prior = requests.get(key);
+      if (prior && prior.expires > timestamp) {
+        if (prior.fingerprint !== fingerprint) answer(response, 409, 'request_conflict');
+        else if (await prior.pending) answer(response, 200, undefined, prior.reference);
+        else answer(response, 502, 'delivery_failed');
+        return;
+      }
+    }
     if (!rateAllowed(caller(request), timestamp)) {
       response.setHeader('Retry-After', '60');
       answer(response, 429, 'rate_limited');
       return;
     }
 
-    try {
-      const result = await send(`https://api.telegram.org/bot${token}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: chat, text: message, link_preview_options: { is_disabled: true } }),
-        redirect: 'error',
-        signal: AbortSignal.timeout(8_000),
-      });
-      if (result.ok && (await result.json())?.ok === true) {
-        answer(response, 200);
-        return;
-      }
-    } catch {
-      // Telegram failures and request details stay server-side.
+    if (!reservation) {
+      if (await deliver(token, chat, message)) answer(response, 200);
+      else answer(response, 502, 'delivery_failed');
+      return;
     }
-    answer(response, 502, 'delivery_failed');
+
+    // The private Telegram chat is the existing reservation inbox and system of record.
+    const reference = key
+      ? `TV-${createHash('sha256').update(key).digest('hex').slice(0, 16).toUpperCase()}`
+      : `TV-${randomBytes(8).toString('hex').toUpperCase()}`;
+    if (requests.size >= rateLimitCapacity) {
+      for (const [id, entry] of requests) {
+        if (entry.expires <= timestamp) requests.delete(id);
+      }
+    }
+    if (key && requests.size >= rateLimitCapacity && !requests.has(key)) {
+      answer(response, 503, 'unavailable');
+      return;
+    }
+    const pending = deliver(token, chat, `${message}\nHolat: Tasdiqlash kutilmoqda\nSo‘rov raqami: ${reference}`);
+    if (key) requests.set(key, { fingerprint, expires: timestamp + requestLifetime, pending, reference });
+    if (await pending) {
+      answer(response, 200, undefined, key ? reference : undefined);
+    } else {
+      if (key) requests.delete(key);
+      answer(response, 502, 'delivery_failed');
+    }
   };
 }
 

@@ -35,3 +35,5 @@ muted and transcoded to H.264 MP4 for the TAVRENO menu motion board.
 Both are cropped, muted H.264 MP4 derivatives of the original WebM files.
 
 The previous street-side "Suya on fire" clip was removed from production.
+
+The wok and chicken-and-rice WebP posters are still frames from the local video derivatives and follow the respective source terms above.

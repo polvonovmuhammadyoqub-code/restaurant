@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -8,20 +9,22 @@ import type { OrderAmount } from '../../types/order';
 import { getOrderTotals } from '../../lib/orderTotals';
 
 function Amounts({ amounts }: { amounts: OrderAmount[] }) {
+  const { t, language } = useLanguage();
   return amounts.length > 0 ? (
     <span className="cart-amounts">{amounts.map(({ amount, currency }) => (
-      <span key={currency ?? ''}>{formatPrice(amount, currency)}</span>
+      <span key={currency ?? ''}>{formatPrice(amount, currency, language)}</span>
     ))}</span>
-  ) : <span>Narx ko‘rsatilmagan</span>;
+  ) : <span>{t("Narx ko‘rsatilmagan")}</span>;
 }
 
 export function CheckoutLink() {
-  return <Link to="/delivery" className="button button-primary cart-checkout-button">
-    Buyurtmani davom ettirish <ArrowUpRight size={17} aria-hidden="true" />
+  const { t } = useLanguage();
+  return <Link to="/delivery" className="button button-primary cart-checkout-button">{t("Buyurtmani davom ettirish")} <ArrowUpRight size={17} aria-hidden="true" />
   </Link>;
 }
 
 export function CartSummary() {
+  const { t, language, locale } = useLanguage();
   const { itemCount, subtotals, lines } = useCart();
   const fee = orderConfig.deliveryEnabled ? orderConfig.deliveryFee : null;
   const feePending = orderConfig.deliveryEnabled && !fee;
@@ -29,23 +32,23 @@ export function CartSummary() {
 
   return (
     <>
-      <motion.aside className="cart-summary" aria-label="Buyurtma hisobi" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        <h2>Buyurtma hisobi</h2>
+      <motion.aside className="cart-summary" aria-label={t("Buyurtma hisobi")} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+        <h2>{t("Buyurtma hisobi")}</h2>
         <dl>
-          <div><dt>Mahsulotlar</dt><dd>{itemCount} ta</dd></div>
-          <div className="cart-subtotal"><dt>Oraliq jami</dt><dd><Amounts amounts={subtotals} /></dd></div>
+          <div><dt>{t("Mahsulotlar")}</dt><dd>{new Intl.NumberFormat(locale).format(itemCount)} {t('ta')}</dd></div>
+          <div className="cart-subtotal"><dt>{t("Oraliq jami")}</dt><dd><Amounts amounts={subtotals} /></dd></div>
           {orderConfig.deliveryEnabled && (
-            <div className="cart-delivery"><dt>Yetkazib berish</dt><dd>{fee ? formatPrice(fee.amount, fee.currency) : 'Narx tasdiqlanmagan'}</dd></div>
+            <div className="cart-delivery"><dt>{t("Yetkazib berish")}</dt><dd>{fee ? formatPrice(fee.amount, fee.currency, language) : t("Narx tasdiqlanmagan")}</dd></div>
           )}
           <div className="cart-grand-total">
-            <dt>Jami</dt>
-            <dd>{missingPrice ? <span>Narxlar to‘liq emas</span> : feePending ? <span>Buyurtma turiga bog‘liq</span> : <Amounts amounts={getOrderTotals(subtotals, fee)} />}</dd>
+            <dt>{t("Jami")}</dt>
+            <dd>{missingPrice ? <span>{t("Narxlar to‘liq emas")}</span> : feePending ? <span>{t("Buyurtma turiga bog‘liq")}</span> : <Amounts amounts={getOrderTotals(subtotals, fee)} />}</dd>
           </div>
         </dl>
         <div className="cart-checkout-desktop"><CheckoutLink /></div>
       </motion.aside>
       <motion.div className="cart-checkout-dock" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        {subtotals.length > 0 && <div className="cart-dock-total"><span>Oraliq jami</span><Amounts amounts={subtotals} /></div>}
+        {subtotals.length > 0 && <div className="cart-dock-total"><span>{t("Oraliq jami")}</span><Amounts amounts={subtotals} /></div>}
         <CheckoutLink />
       </motion.div>
     </>

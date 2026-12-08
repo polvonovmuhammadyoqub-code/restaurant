@@ -1,7 +1,8 @@
+import { useLanguage } from '../i18n/LanguageContext';
 import { useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { importedMenu, testMenu } from '../data/menu';
 import { useCart } from '../features/cart/CartContext';
 import type { MenuDish } from '../types/menu';
@@ -21,9 +22,18 @@ function normalizeSearch(text: string) {
 }
 
 export function MenuPage() {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [selectedDish, setSelectedDish] = useState<{ dish: MenuDish; category: string }>();
+  const { pathname, search: urlSearch, hash } = useLocation();
+  const navigate = useNavigate();
+  const params = new URLSearchParams(urlSearch);
+  const dishSlug = params.get('dish') ?? (hash.startsWith('#dish-') ? hash.slice(6) : null);
+  const linkedDish = dishSlug && dishes.find((dish) => dish.slug === dishSlug || dish.id === dishSlug);
+  const openDish = selectedDish ?? (linkedDish ? {
+    dish: linkedDish, category: categories.find((category) => category.id === linkedDish.categoryId)?.name ?? '',
+  } : undefined);
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotion();
@@ -37,7 +47,7 @@ export function MenuPage() {
       category,
       items: dishes.filter((dish) =>
         dish.categoryId === category.id &&
-        (!search || [dish.name, dish.description, dish.ingredients, category.name]
+        (!search || [dish.name, dish.description, dish.ingredients, category.name, t(category.name)]
           .some((text) => text && normalizeSearch(text).includes(search))),
       ),
     }))
@@ -55,8 +65,8 @@ export function MenuPage() {
       <MenuVideoHero />
       {dishes.length === 0 ? (
         <div className="menu-empty">
-          <p>Menyu ma’lumotlari hozircha mavjud emas.</p>
-          <Link className="button" to="/"><ArrowLeft size={16} aria-hidden="true" /> Bosh sahifaga qaytish</Link>
+          <p>{t("Menyu ma’lumotlari hozircha mavjud emas.")}</p>
+          <Link className="button" to="/"><ArrowLeft size={16} aria-hidden="true" />{t("Bosh sahifaga qaytish")}</Link>
         </div>
       ) : (
         <>
@@ -70,17 +80,17 @@ export function MenuPage() {
                 initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
               >
-                <p role="status">{search ? 'Taom topilmadi.' : 'Bu toifada hozircha taomlar yo‘q.'}</p>
+                <p role="status">{search ? t("Taom topilmadi.") : t("Bu toifada hozircha taomlar yo‘q.")}</p>
                 <button className="button" type="button" onClick={() => {
                   setQuery('');
                   setCategoryId('');
                   input.current?.focus();
-                }}>Filtrlarni tozalash</button>
+                }}>{t("Filtrlarni tozalash")}</button>
               </motion.div>
             )}
             {groups.map(({ category, items }) => (
               <section className="menu-category" key={category.id}>
-                <h2>{category.name}</h2>
+                <h2>{t(category.name)}</h2>
                 <ul className="menu-grid">
                   {items.map((dish, index) => (
                     <DishCard
@@ -101,11 +111,17 @@ export function MenuPage() {
         </>
       )}
       <MenuCartBar />
-      {selectedDish && (
+      {openDish && (
         <DishModal
-          key={selectedDish.dish.id}
-          {...selectedDish}
-          onClose={() => setSelectedDish(undefined)}
+          key={openDish.dish.id}
+          {...openDish}
+          onClose={() => {
+            setSelectedDish(undefined);
+            if (linkedDish) {
+              params.delete('dish');
+              void navigate({ pathname, search: params.toString(), hash: hash.startsWith('#dish-') ? '' : hash }, { replace: true });
+            }
+          }}
           onAdd={addItem}
         />
       )}

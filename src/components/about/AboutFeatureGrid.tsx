@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { getAboutImage } from '../../config/media';
 
 const features = [
@@ -38,8 +39,9 @@ const features = [
 ];
 
 export function AboutFeatureGrid() {
+  const { t } = useLanguage();
   return (
-    <ul className="about-grid" aria-label="TAVRENO tajribasi">
+    <ul className="about-grid" aria-label={t("TAVRENO tajribasi")}>
       {features.map(({ image, alt, fallback, title, description }) => {
         const localImage = getAboutImage(image);
         const src = localImage ?? (fallback && `/images/menu/${fallback}`);
@@ -47,10 +49,10 @@ export function AboutFeatureGrid() {
 
         return (
           <li className="about-feature" key={image} data-counter={!fallback}>
-            <img src={src} alt={localImage ? alt : ''} loading="lazy" decoding="async" />
+            <img src={src} alt={localImage ? t(alt) : ''} loading="lazy" decoding="async" />
             <div>
-              <h3>{title}</h3>
-              <p>{description}</p>
+              <h3>{t(title)}</h3>
+              <p>{t(description)}</p>
             </div>
           </li>
         );

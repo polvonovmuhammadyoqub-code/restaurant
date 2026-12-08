@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ShoppingBag, X } from 'lucide-react';
@@ -15,6 +16,7 @@ type DishModalProps = {
 };
 
 export function DishModal({ dish, category, onClose, onAdd }: DishModalProps) {
+  const { t, language } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const reduceMotion = useReducedMotion();
@@ -23,9 +25,9 @@ export function DishModal({ dish, category, onClose, onAdd }: DishModalProps) {
   const [quantity, setQuantity] = useState(1);
   const price = dish.price !== null && (
     <p className="dish-dialog-price">
-      {formatPrice(dish.price, dish.currency)}
+      {formatPrice(dish.price, dish.currency, language)}
       {dish.oldPrice !== null && dish.oldPrice > dish.price && (
-        <del>{formatPrice(dish.oldPrice, dish.currency)}</del>
+        <del>{formatPrice(dish.oldPrice, dish.currency, language)}</del>
       )}
     </p>
   );
@@ -95,24 +97,24 @@ export function DishModal({ dish, category, onClose, onAdd }: DishModalProps) {
           >
             <div className="dish-dialog-tools">
               <span className="dish-dialog-handle" aria-hidden="true" />
-              <button className="dish-dialog-close" type="button" aria-label="Yopish" onClick={dismiss}>
+              <button className="dish-dialog-close" type="button" aria-label={t("Yopish")} onClick={dismiss}>
                 <X size={21} strokeWidth={1.6} aria-hidden="true" />
               </button>
             </div>
             <div className="dish-dialog-content">
               <div className="dish-dialog-media"><DishImage image={dish.image} /></div>
               <div className="dish-dialog-copy">
-                <p className="dish-dialog-category">{category}</p>
+                <p className="dish-dialog-category">{t(category)}</p>
                 <h2 id={title}>{dish.name}</h2>
                 {dish.ingredients && (
-                  <p className="dish-dialog-ingredients"><strong>Tarkibi:</strong> {dish.ingredients}</p>
+                  <p className="dish-dialog-ingredients"><strong>{t('Tarkibi')}:</strong> {dish.ingredients}</p>
                 )}
                 <div className="dish-dialog-meta">
                   {dish.weight && <span>{dish.weight}</span>}
                   {dish.calories && <span>{dish.calories}</span>}
                 </div>
                 {dish.description && <p className="dish-dialog-description">{dish.description}</p>}
-                {dish.available === false && <p>Hozir mavjud emas.</p>}
+                {dish.available === false && <p>{t("Hozir mavjud emas.")}</p>}
               </div>
             </div>
             {dish.available !== false ? (
@@ -123,9 +125,7 @@ export function DishModal({ dish, category, onClose, onAdd }: DishModalProps) {
                 {price}
                 <QuantitySelector quantity={quantity} onChange={setQuantity} />
                 <motion.button className="dish-dialog-add" type="submit" whileTap={reduceMotion ? undefined : { scale: 0.98 }}>
-                  <ShoppingBag size={17} strokeWidth={1.7} aria-hidden="true" />
-                  Savatga qo‘shish
-                </motion.button>
+                  <ShoppingBag size={17} strokeWidth={1.7} aria-hidden="true" />{t("Savatga qo‘shish")} </motion.button>
               </form>
             ) : price && <div className="dish-dialog-actions">{price}</div>}
           </motion.div>

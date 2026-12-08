@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageContext';
 import { Send } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
 import { sendNotificationWithStatus } from '../lib/notifications';
@@ -18,6 +19,7 @@ const minMessageLength = 10;
 const maxMessageLength = 1800;
 
 export function FeedbackSection() {
+  const { t } = useLanguage();
   const [fields, setFields] = useState<FeedbackFields>(emptyFields);
   const [errors, setErrors] = useState<FeedbackErrors>({});
   const [status, setStatus] = useState<SubmissionState>('idle');
@@ -42,11 +44,11 @@ export function FeedbackSection() {
     const normalizedPhone = phone ? normalizeOrderPhone(phone) : undefined;
 
     const nextErrors: FeedbackErrors = {};
-    if (!message) nextErrors.message = 'Fikr yoki shikoyatingizni kiriting.';
+    if (!message) nextErrors.message = "Fikr yoki shikoyatingizni kiriting.";
     else if (message.length < minMessageLength || message.length > maxMessageLength) {
-      nextErrors.message = `Xabar ${minMessageLength}–${maxMessageLength} belgidan iborat bo‘lishi kerak.`;
+      nextErrors.message = "Xabar 10–1800 belgidan iborat bo‘lishi kerak.";
     }
-    if (phone && !normalizedPhone) nextErrors.phone = 'Telefon raqamini to‘liq kiriting.';
+    if (phone && !normalizedPhone) nextErrors.phone = "Telefon raqamini to‘liq kiriting.";
 
     setErrors(nextErrors);
     const firstError = nextErrors.phone ? 'phone' : nextErrors.message ? 'message' : null;
@@ -83,14 +85,14 @@ export function FeedbackSection() {
   return (
     <section className="feedback-section" aria-labelledby="feedback-title">
       <div className="feedback-intro">
-        <h2 id="feedback-title">Fikr va mulohazalar</h2>
-        <p>Fikr, taklif yoki shikoyatingizni bizga yuboring.</p>
+        <h2 id="feedback-title">{t("Fikr va mulohazalar")}</h2>
+        <p>{t('Fikr, taklif yoki shikoyatingizni bizga yuboring.')}</p>
       </div>
 
       <form className="feedback-form" onSubmit={submit} aria-busy={sending} noValidate>
         <div className="feedback-identity">
           <div className="feedback-field">
-            <label htmlFor="feedback-name">Ism <span>(ixtiyoriy)</span></label>
+            <label htmlFor="feedback-name">{t("Ism")} <span>{t("(ixtiyoriy)")}</span></label>
             <input
               id="feedback-name"
               name="name"
@@ -102,7 +104,7 @@ export function FeedbackSection() {
             />
           </div>
           <div className="feedback-field">
-            <label htmlFor="feedback-phone">Telefon <span>(ixtiyoriy)</span></label>
+            <label htmlFor="feedback-phone">{t("Telefon")} <span>{t("(ixtiyoriy)")}</span></label>
             <input
               id="feedback-phone"
               name="phone"
@@ -115,11 +117,11 @@ export function FeedbackSection() {
               aria-describedby={errors.phone ? 'feedback-phone-error' : undefined}
               onChange={(event) => update('phone', formatOrderPhone(event.target.value))}
             />
-            {errors.phone && <p className="feedback-error" id="feedback-phone-error">{errors.phone}</p>}
+            {errors.phone && <p className="feedback-error" id="feedback-phone-error">{t(errors.phone)}</p>}
           </div>
         </div>
         <div className="feedback-field">
-          <label htmlFor="feedback-message">Fikr yoki shikoyat</label>
+          <label htmlFor="feedback-message">{t("Fikr yoki shikoyat")}</label>
           <textarea
             id="feedback-message"
             name="message"
@@ -132,17 +134,17 @@ export function FeedbackSection() {
             aria-describedby={errors.message ? 'feedback-message-error' : undefined}
             onChange={(event) => update('message', event.target.value)}
           />
-          {errors.message && <p className="feedback-error" id="feedback-message-error">{errors.message}</p>}
+          {errors.message && <p className="feedback-error" id="feedback-message-error">{t(errors.message)}</p>}
         </div>
         <div className="feedback-actions">
           <button className="button button-primary" type="submit" disabled={sending}>
-            {sending ? 'Yuborilmoqda…' : 'Yuborish'}
+            {sending ? t("Yuborilmoqda…") : t("Yuborish")}
             <Send size={16} aria-hidden="true" />
           </button>
           <p className="feedback-status" data-status={status} role="status">
-            {status === 'success' && 'Rahmat. Xabaringiz yuborildi.'}
-            {status === 'unavailable' && 'Xabar yuborish xizmati hozircha ulanmagan.'}
-            {status === 'failure' && 'Xabar yuborilmadi. Iltimos, qayta urinib ko‘ring.'}
+            {status === 'success' && t('Rahmat. Xabaringiz yuborildi.')}
+            {status === 'unavailable' && t("Xabar yuborish xizmati hozircha ulanmagan.")}
+            {status === 'failure' && t("Xabar yuborilmadi. Iltimos, qayta urinib ko‘ring.")}
           </p>
         </div>
       </form>

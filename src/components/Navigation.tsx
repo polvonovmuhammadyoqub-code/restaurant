@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { CalendarDays, House, ShoppingBag, Utensils } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { useLanguage } from '../i18n/LanguageContext';
+import { LanguageSelect } from './LanguageSelect';
 import { restaurant } from '../config/restaurant';
 import { useCart } from '../features/cart/CartContext';
 import { CartCountBadge } from '../features/cart/CartCountBadge';
@@ -33,40 +35,42 @@ function isScrolled() {
 }
 
 export function Navigation() {
+  const { t, locale } = useLanguage();
   const { itemCount } = useCart();
   const { pathname, hash } = useLocation();
   const scrolled = useSyncExternalStore(subscribeToScroll, isScrolled);
   const overlay = pathname === '/' && !hash && !scrolled;
-  const cartLabel = itemCount ? `Savat, ${itemCount} ta taom` : 'Savat';
+  const cartLabel = itemCount ? `${t('Savat')}: ${new Intl.NumberFormat(locale).format(itemCount)}` : t('Savat');
   return (
     <>
       <header className="header" data-overlay={overlay}>
         <div className="header-inner">
-          <Link className="brand-link" to="/" aria-label={`${restaurant.restaurantName} bosh sahifasi`}><Brand /></Link>
-          <nav className="desktop-nav" aria-label="Asosiy navigatsiya">
-            {desktop.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
-            <Link to={`/${aboutSectionHash}`} aria-current={pathname === '/' && hash === aboutSectionHash ? 'location' : undefined}>Restoran haqida</Link>
+          <Link className="brand-link" to="/" aria-label={`${restaurant.restaurantName} · ${t('Bosh sahifa')}`}><Brand /></Link>
+          <nav className="desktop-nav" aria-label={t('Asosiy navigatsiya')}>
+            {desktop.map(([to, label]) => <NavLink key={to} to={to}>{t(label)}</NavLink>)}
+            <Link to={`/${aboutSectionHash}`} aria-current={pathname === '/' && hash === aboutSectionHash ? 'location' : undefined}>{t('Restoran haqida')}</Link>
             {hasContactSection && (
-              <Link to="/#boglanish" aria-current={pathname === '/' && hash === '#boglanish' ? 'location' : undefined}>Bog‘lanish</Link>
+              <Link to="/#boglanish" aria-current={pathname === '/' && hash === '#boglanish' ? 'location' : undefined}>{t('Bog‘lanish')}</Link>
             )}
             <NavLink className="cart-link" to="/cart" aria-label={cartLabel}>
               <ShoppingBag size={19} strokeWidth={1.5} aria-hidden="true" />
-              <span>Savat</span>
+              <span>{t('Savat')}</span>
               <CartCountBadge itemCount={itemCount} />
             </NavLink>
           </nav>
+          <LanguageSelect />
         </div>
       </header>
-      <nav className="mobile-nav" aria-label="Mobil navigatsiya">
+      <nav className="mobile-nav" aria-label={t('Mobil navigatsiya')}>
         {mobile.map(({ to, label, Icon }) => (
-          <NavLink key={to} to={to} end><Icon size={19} strokeWidth={1.5} aria-hidden="true" />{label}</NavLink>
+          <NavLink key={to} to={to} end><Icon size={19} strokeWidth={1.5} aria-hidden="true" />{t(label)}</NavLink>
         ))}
         <NavLink to="/cart" end aria-label={cartLabel}>
           <span className="cart-nav-icon" aria-hidden="true">
             <ShoppingBag size={19} strokeWidth={1.5} />
             <CartCountBadge itemCount={itemCount} />
           </span>
-          Savat
+          {t('Savat')}
         </NavLink>
       </nav>
       <span className="cart-count-status" role="status">{cartLabel}</span>

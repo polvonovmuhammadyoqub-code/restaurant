@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ShoppingBag, Truck } from 'lucide-react';
@@ -31,6 +32,7 @@ function storedType(): OrderType | null {
 }
 
 export function OrderFlow({ onBack }: { onBack: () => void }) {
+  const { t } = useLanguage();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [type, setType] = useState(storedType);
   const [fields, setFields] = useState<OrderFields>({ name: '', phone: '', address: '', landmark: '', note: '' });
@@ -55,16 +57,16 @@ export function OrderFlow({ onBack }: { onBack: () => void }) {
 
   return (
     <section className="order-flow" ref={section} aria-labelledby="order-step-title">
-      {testMenu && <p className="order-preview-label">Test menyu · {testMenu.restaurant.name}</p>}
-      <ol className="order-progress" aria-label="Buyurtma bosqichlari">
+      {testMenu && <p className="order-preview-label">{t("Test menyu ·")} {testMenu.restaurant.name}</p>}
+      <ol className="order-progress" aria-label={t("Buyurtma bosqichlari")}>
         {stepNames.map((name, index) => (
           <li key={name} aria-current={index === step ? 'step' : undefined} data-complete={index < step}>
             <span aria-hidden="true">{index + 1}</span>
-            {name}
+            {t(name)}
           </li>
         ))}
       </ol>
-      <h2 id="order-step-title" ref={heading} tabIndex={-1}>{stepNames[step]}</h2>
+      <h2 id="order-step-title" ref={heading} tabIndex={-1}>{t(stepNames[step])}</h2>
       <motion.div
         className="order-panel"
         key={step}
@@ -77,7 +79,7 @@ export function OrderFlow({ onBack }: { onBack: () => void }) {
             event.preventDefault();
             if (type && isEnabled(type)) setStep(2);
           }}>
-            <p className="order-intro">Buyurtmani tayyorlashingiz mumkin. Onlayn yuborish hali ulanmagan.</p>
+            <p className="order-intro">{t("Buyurtmani tayyorlashingiz mumkin. Onlayn yuborish hali ulanmagan.")}</p>
             <fieldset className="order-options" aria-labelledby="order-step-title">
               {orderOptions.map(({ value, title, detail, confirmed, icon: Icon }) => (
                 <label className="order-option" key={value}>
@@ -91,16 +93,15 @@ export function OrderFlow({ onBack }: { onBack: () => void }) {
                   />
                   <Icon size={25} strokeWidth={1.5} aria-hidden="true" />
                   <span>
-                    <strong>{title}</strong>
-                    <small>{isEnabled(value) ? (confirmed ? detail : 'Xizmat hali tasdiqlanmagan.') : 'Hozir mavjud emas.'}</small>
+                    <strong>{t(title)}</strong>
+                    <small>{isEnabled(value) ? (confirmed ? t(detail) : t("Xizmat hali tasdiqlanmagan.")) : t("Hozir mavjud emas.")}</small>
                   </span>
                 </label>
               ))}
             </fieldset>
             <div className="order-actions">
-              <button className="button" type="button" onClick={onBack}>Savatga qaytish</button>
-              <button className="button button-primary" type="submit" disabled={!type || !isEnabled(type)}>
-                Davom etish <ArrowRight size={16} aria-hidden="true" />
+              <button className="button" type="button" onClick={onBack}>{t("Savatga qaytish")}</button>
+              <button className="button button-primary" type="submit" disabled={!type || !isEnabled(type)}>{t("Davom etish")} <ArrowRight size={16} aria-hidden="true" />
               </button>
             </div>
           </form>

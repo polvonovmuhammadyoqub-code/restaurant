@@ -65,3 +65,25 @@ test('reports a failed request when the server does not acknowledge it', async (
   attempted.mock.mockImplementation(async () => { throw new Error('Network disconnected'); });
   assert.deepEqual(await submitReservation(draft), { status: 'failed' });
 });
+
+test('validates room requests and accepts either contact when the schedule is unconfirmed', () => {
+  const visit = { ...draft, hallId: 'BANQUET_HALL', time: '19:30' };
+  assert.deepEqual(validateReservation({ ...visit, phone: '', telegram: ' @Tavreno_Guest ' }, now, true), {});
+  assert.deepEqual(validateReservation({ ...visit, telegram: 'guest_test' }, now, true), {});
+  assert.deepEqual(validateReservation(visit, now, true), {});
+  assert.ok(validateReservation({ ...visit, phone: '' }, now, true).telegram);
+  assert.ok(validateReservation({ ...visit, hallId: '' }, now, true).hallId);
+  assert.ok(validateReservation({ ...visit, telegram: 'bad username' }, now, true).telegram);
+  assert.ok(validateReservation({ ...visit, date: '2026-12-31', time: '12:00' }, now, true).time);
+});
+
+test('uses a stable idempotency key and requires a pending reference for new requests', async (t) => {
+  const key = 'ab12ab34-1122-3344-5566-112233445566';
+  const mocked = t.mock.method(globalThis, 'fetch', async (_path, options: RequestInit) => {
+    assert.equal(new Headers(options.headers).get('Idempotency-Key'), key);
+    return Response.json({ ok: true, reference: 'TV-ABCDEFFEDCBA0000', status: 'pending' });
+  });
+  assert.deepEqual(await submitReservation(draft, key), { status: 'sent', reference: 'TV-ABCDEFFEDCBA0000' });
+  mocked.mock.mockImplementation(async () => Response.json({ ok: true }));
+  assert.deepEqual(await submitReservation(draft, key), { status: 'failed' });
+});

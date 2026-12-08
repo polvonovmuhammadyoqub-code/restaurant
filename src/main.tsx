@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
@@ -12,6 +12,8 @@ import { SiteErrorBoundary } from './components/site/SiteErrorBoundary';
 import { SiteFooter } from './components/site/SiteFooter';
 import { testMenu } from './data/menu';
 import { CartProvider } from './features/cart/CartContext';
+import { LanguageProvider } from './i18n/LanguageProvider';
+import { useLanguage } from './i18n/LanguageContext';
 import './styles.css';
 
 const MenuPage = lazy(() => import('./components/MenuPage').then(({ MenuPage }) => ({ default: MenuPage })));
@@ -43,9 +45,10 @@ function RouteContent({ children }: { children: ReactNode }) {
 }
 
 function RoutePlaceholder() {
+  const { t } = useLanguage();
   return (
     <div className="route-placeholder" role="status">
-      <span className="visually-hidden">Sahifa ochilmoqda</span>
+      <span className="visually-hidden">{t('Sahifa ochilmoqda')}</span>
       <span aria-hidden="true" />
       <span aria-hidden="true" />
     </div>
@@ -54,10 +57,29 @@ function RoutePlaceholder() {
 
 function App() {
   const { pathname } = useLocation();
+  const { t } = useLanguage();
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (pathname !== '/reservation' || !viewport) return;
+    const sync = () => {
+      const active = document.activeElement;
+      const editing = active instanceof HTMLElement && Boolean(active.closest('.reserve-form')) &&
+        active.matches('input:not([type="radio"]), textarea');
+      document.documentElement.toggleAttribute('data-reservation-keyboard', editing &&
+        viewport.scale < 1.1 && window.innerHeight - viewport.height > 120);
+    };
+    viewport.addEventListener('resize', sync);
+    sync();
+    return () => {
+      viewport.removeEventListener('resize', sync);
+      document.documentElement.removeAttribute('data-reservation-keyboard');
+    };
+  }, [pathname]);
 
   return (
     <MotionConfig reducedMotion="user">
-      <a className="skip-link" href="#main-content">Asosiy mazmunga o‘tish</a>
+      <a className="skip-link" href="#main-content">{t('Asosiy mazmunga o‘tish')}</a>
       <Navigation />
       <main id="main-content" tabIndex={-1}>
         <Suspense fallback={<RoutePlaceholder />}>
@@ -82,10 +104,12 @@ function App() {
 
 createRoot(document.getElementById('root')!).render(
   <SiteErrorBoundary>
-    <BrowserRouter>
+    <LanguageProvider>
+      <BrowserRouter>
       <CartProvider key={testMenu ? 'preview' : 'live'} preview={Boolean(testMenu)}>
         <App />
       </CartProvider>
-    </BrowserRouter>
+      </BrowserRouter>
+    </LanguageProvider>
   </SiteErrorBoundary>,
 );

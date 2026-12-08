@@ -18,5 +18,9 @@ export const reservationConfig: {
   closingTime: '14:00',
   slotIntervalMinutes: 30,
   scheduleConfirmed: false,
-  halls: [],
+  halls: [
+    { id: 'MAIN_HALL', name: 'Asosiy zal' },
+    { id: 'VIP_ROOM', name: 'VIP xona' },
+    { id: 'BANQUET_HALL', name: 'Banket zali' },
+  ],
 };
