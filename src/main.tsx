@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
@@ -58,6 +58,24 @@ function RoutePlaceholder() {
 function App() {
   const { pathname } = useLocation();
   const { t } = useLanguage();
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (pathname !== '/reservation' || !viewport) return;
+    const sync = () => {
+      const active = document.activeElement;
+      const editing = active instanceof HTMLElement && Boolean(active.closest('.reserve-form')) &&
+        active.matches('input:not([type="radio"]), textarea');
+      document.documentElement.toggleAttribute('data-reservation-keyboard', editing &&
+        viewport.scale < 1.1 && window.innerHeight - viewport.height > 120);
+    };
+    viewport.addEventListener('resize', sync);
+    sync();
+    return () => {
+      viewport.removeEventListener('resize', sync);
+      document.documentElement.removeAttribute('data-reservation-keyboard');
+    };
+  }, [pathname]);
 
   return (
     <MotionConfig reducedMotion="user">

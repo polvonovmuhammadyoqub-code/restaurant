@@ -1,4 +1,4 @@
-/* global process, console, document, innerWidth, Response, URL */
+/* global process, console, document, innerWidth, innerHeight, visualViewport, Event, Response, URL */
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -117,8 +117,16 @@ try {
       await shot(page, 'reservation-contact', page.locator('.reserve-contact'));
       await lang(page, 'en');
       await page.locator('#reservation-name').focus();
+      await page.evaluate(() => {
+        Object.defineProperty(visualViewport, 'height', { value: innerHeight - 280, configurable: true });
+        visualViewport.dispatchEvent(new Event('resize'));
+      });
       assert.equal(await page.locator('.mobile-nav').isVisible(), false);
       await page.locator('#reservation-name').blur();
+      await page.evaluate(() => {
+        Reflect.deleteProperty(visualViewport, 'height');
+        visualViewport.dispatchEvent(new Event('resize'));
+      });
       assert.equal(await page.locator('.mobile-nav').isVisible(), true);
       const form = page.locator('.reserve-form');
       const review = form.getByRole('button', { name: 'Review details' });

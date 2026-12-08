@@ -232,5 +232,5 @@ html[data-menu-cart] .menu-page { padding-bottom: max(110px, var(--menu-cart-cle
   .mobile-nav a { gap: 3px; min-width: 0; min-height: 44px; padding-inline: 1px; text-align: center; font-size: .625rem; }
   .mobile-nav a svg { width: 17px; height: 17px; }
   html[data-menu-cart] { scroll-padding-bottom: calc(var(--bottom) + 77px); }
-  html:has(.reserve-form input:focus, .reserve-form textarea:focus) .mobile-nav { display: none; }
+  html[data-reservation-keyboard] .mobile-nav { display: none; }
 }

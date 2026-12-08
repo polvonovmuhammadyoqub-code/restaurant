@@ -17,6 +17,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         browser: [chromium, webkit]
     steps:
@@ -31,6 +32,17 @@ jobs:
       - run: npm run test:oddmenu && npm run test:order && npm run test:reservation && npm run test:telegram
       - run: npx playwright-core install --with-deps ${{ matrix.browser }}
       - name: Verify menu and reservation in ${{ matrix.browser }}
-        run: node scripts/mobile-reservation-qa.mjs
+        shell: bash
+        run: |
+          if ! node scripts/mobile-reservation-qa.mjs > "$RUNNER_TEMP/tavreno-browser.log" 2>&1; then
+            cat "$RUNNER_TEMP/tavreno-browser.log"
+            details=$(tail -26 "$RUNNER_TEMP/tavreno-browser.log")
+            details=${details//'%'/'%25'}
+            details=${details//$'\r'/'%0D'}
+            details=${details//$'\n'/'%0A'}
+            echo "::error::${details}"
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/tavreno-browser.log"
         env:
           TAVRENO_BROWSER: ${{ matrix.browser }}
