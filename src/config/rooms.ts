@@ -15,8 +15,8 @@ export const roomDetails: Record<string, { description: string; image?: string; 
   },
   BANQUET_HALL: {
     description: 'Bayramlar va alohida tadbirlar uchun muhit.',
-    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ritz_Hotel_London_Dining_Room.JPG?width=1200',
-    credit: 'Wikimedia Commons · see image license',
-    source: 'https://commons.wikimedia.org/wiki/File:Ritz_Hotel_London_Dining_Room.JPG',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Elegantly_Set_Dining_Room_with_Ornate_Ceiling_and_Gold_Chairs_%2855245484291%29.jpg?width=1200',
+    credit: 'Michael Gaylard · CC BY',
+    source: 'https://commons.wikimedia.org/wiki/File:Elegantly_Set_Dining_Room_with_Ornate_Ceiling_and_Gold_Chairs_(55245484291).jpg',
   },
 };
