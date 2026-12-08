@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { MessageCircle, Phone, Send } from 'lucide-react';
 import { restaurant, restaurantInstagramLink, restaurantPhoneDisplay, restaurantPhoneHref } from '../../config/restaurant';
 import { InstagramIcon } from './InstagramIcon';
@@ -11,12 +12,13 @@ const messages = [
 export const hasContactActions = Boolean(restaurantPhoneHref || restaurantInstagramLink || messages.some(({ url }) => url));
 
 export function ContactActions({ className }: { className?: string }) {
+  const { t } = useLanguage();
   if (!hasContactActions) return null;
 
   return (
-    <div className={className ? `contact-links ${className}` : 'contact-links'} role="group" aria-label="Aloqa usullari">
+    <div className={className ? `contact-links ${className}` : 'contact-links'} role="group" aria-label={t("Aloqa usullari")}>
       {restaurantPhoneHref && (
-        <a href={restaurantPhoneHref} aria-label={`Qo‘ng‘iroq qilish ${restaurantPhoneDisplay}`}>
+        <a href={restaurantPhoneHref} aria-label={`${t('Qo‘ng‘iroq qilish')} ${restaurantPhoneDisplay}`}>
           <Phone size={17} strokeWidth={1.5} aria-hidden="true" />
           {restaurantPhoneDisplay}
         </a>

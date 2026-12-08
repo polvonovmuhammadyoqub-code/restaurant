@@ -1,8 +1,10 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { useLanguage } from '../../i18n/LanguageContext';
 import { reservationConfig } from '../../config/reservation';
 import { restaurant } from '../../config/restaurant';
-import { nextReservationDate } from '../../lib/reservation';
+import { nextReservationDate, reservationHall, restaurantTime } from '../../lib/reservation';
 import type { ReservationDraft } from '../../types/reservation';
 import { ReservationCall } from './ReservationCall';
 import { ReservationForm } from './ReservationForm';
@@ -10,13 +12,17 @@ import { ReservationReview } from './ReservationReview';
 import './reservation.css';
 
 export function ReservationPage() {
+  const [search] = useSearchParams();
+  const { t } = useLanguage();
+  const keyRef = useRef<string>(undefined);
   const [draft, setDraft] = useState<ReservationDraft>(() => ({
     name: '',
     phone: '',
+    telegram: '',
     guests: reservationConfig.initialGuests,
-    date: nextReservationDate(),
+    date: nextReservationDate(restaurantTime()),
     time: '',
-    hallId: '',
+    hallId: reservationHall(search.get('room') ?? '')?.id ?? '',
     note: '',
   }));
   const [review, setReview] = useState(false);
@@ -35,16 +41,16 @@ export function ReservationPage() {
     <section className="reserve-page" aria-labelledby="reservation-title">
       <header className="reserve-hero">
         <p>{restaurant.restaurantName}</p>
-        <h1 id="reservation-title">Stol band qilish</h1>
+        <h1 id="reservation-title">{t('Stol band qilish')}</h1>
       </header>
       <ReservationCall />
       <section className="reserve-stage" aria-labelledby="reservation-step">
-        <ol className="reserve-progress" aria-label="Band qilish bosqichlari">
-          <li aria-current={!review ? 'step' : undefined}>Tashrif ma’lumotlari</li>
-          <li aria-current={review ? 'step' : undefined}>Tekshirish</li>
+        <ol className="reserve-progress" aria-label={t('Band qilish bosqichlari')}>
+          <li aria-current={!review ? 'step' : undefined}>{t('Tashrif ma’lumotlari')}</li>
+          <li aria-current={review ? 'step' : undefined}>{t('Tekshirish')}</li>
         </ol>
         <h2 ref={heading} id="reservation-step" tabIndex={-1}>
-          {review ? 'So‘rovni tekshiring' : 'Tashrifingizni rejalashtiring'}
+          {t(review ? 'So‘rovni tekshiring' : 'Tashrifingizni rejalashtiring')}
         </h2>
         <motion.div
           key={String(review)}
@@ -53,8 +59,9 @@ export function ReservationPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: .28, ease: [0.22, 1, 0.36, 1] }}
         >
-          {review ? <ReservationReview draft={draft} onEdit={() => setReview(false)} /> :
-            <ReservationForm draft={draft} onChange={setDraft} onReview={(next) => {
+          {review ? <ReservationReview draft={draft} requestKey={() => keyRef.current ??= crypto.randomUUID()} onEdit={() => setReview(false)} /> :
+            <ReservationForm draft={draft} onChange={(next) => { keyRef.current = undefined; setDraft(next); }} onReview={(next) => {
+              if (JSON.stringify(next) !== JSON.stringify(draft)) keyRef.current = undefined;
               setDraft(next);
               setReview(true);
             }} />}

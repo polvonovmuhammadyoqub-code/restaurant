@@ -167,3 +167,44 @@ test('limits repeated sends from the same caller and resets the window', async (
   });
   assert.equal(sent, 6);
 });
+
+test('records new room requests in the private inbox with a pending reference and normalized contacts', async () => {
+  const messages: string[] = [];
+  const send: typeof fetch = async (_url, options) => {
+    messages.push(JSON.parse(String(options?.body)).text);
+    return Response.json({ ok: true, result: { message_id: 10 } });
+  };
+  const handler = createTelegramHandler({ send, env, now: () => requestTime });
+  await withServer(handler, async (url) => {
+    for (const [index, contact] of [
+      { phone: '+998 90 123 45 67', telegram: '' },
+      { phone: '', telegram: ' @Guest_Test ' },
+      { phone: '90 123 45 67', telegram: 'Guest_Test' },
+    ].entries()) {
+      const headers = { 'Idempotency-Key': `ab12ab34-1122-3344-5566-11223344556${index}` };
+      const payload = { ...reservation, hallId: 'VIP_ROOM', time: '19:15', ...contact };
+      const [first, replay] = await Promise.all([post(url, payload, headers), post(url, payload, headers)]);
+      assert.equal(first.status, 200);
+      assert.equal(replay.status, 200);
+      const result = await first.json();
+      assert.deepEqual(await replay.json(), result);
+      assert.match(result.reference, /^TV-[A-F0-9]{16}$/u);
+      assert.equal(result.status, 'pending');
+      assert.equal(result.phone, undefined);
+      assert.match(messages[index], /Zal: VIP xona/u);
+      assert.match(messages[index], /Holat: Tasdiqlash kutilmoqda/u);
+      assert.ok(messages[index].includes(result.reference));
+      assert.equal(messages[index].includes('Telefon: +998901234567'), Boolean(contact.phone));
+      assert.equal(messages[index].includes('Telegram: @guest_test'), Boolean(contact.telegram));
+      assert.equal((await post(url, { ...payload, guests: 3 }, headers)).status, 409);
+    }
+    const headers = { 'Idempotency-Key': 'ab12ab34-1122-3344-5566-112233445569' };
+    for (const fields of [
+      { phone: '' }, { telegram: 'https://t.me/example' }, { phone: '000', telegram: 'good_name' },
+      { hallId: 'unrecognized' }, { hallId: '' }, { time: '29:10' },
+    ]) {
+      assert.equal((await post(url, { ...reservation, hallId: 'MAIN_HALL', ...fields }, headers)).status, 400);
+    }
+    assert.equal(messages.length, 3);
+  });
+});

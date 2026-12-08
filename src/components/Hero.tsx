@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageContext';
 import { ArrowDown, ArrowRight, MessageSquareText, Phone } from 'lucide-react';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -19,6 +20,7 @@ const revealItem: Variants = {
 };
 
 export function Hero({ revealed }: { revealed: boolean }) {
+  const { t } = useLanguage();
   const reducedMotion = useReducedMotion();
   const variants = reducedMotion ? undefined : revealItem;
 
@@ -36,26 +38,25 @@ export function Hero({ revealed }: { revealed: boolean }) {
           <motion.span className="hero-wordmark" variants={variants}>{restaurant.restaurantName}</motion.span>
           <motion.span className="hero-subtitle" variants={variants}>{restaurant.subtitle}</motion.span>
         </h1>
-        <motion.p variants={variants}>{restaurant.description}</motion.p>
+        <motion.p variants={variants}>{t(restaurant.description)}</motion.p>
         <div className="hero-actions">
-          <MotionLink variants={variants} className="button button-primary" to="/menu">Menyuni ko‘rish <ArrowRight size={17} aria-hidden="true" /></MotionLink>
-          <MotionLink variants={variants} className="button" to="/reservation">Stol band qilish</MotionLink>
+          <MotionLink variants={variants} className="button button-primary" to="/menu">{t("Menyuni ko‘rish")} <ArrowRight size={17} aria-hidden="true" /></MotionLink>
+          <MotionLink variants={variants} className="button" to="/reservation">{t("Stol band qilish")}</MotionLink>
           {restaurantPhoneHref && (
             <motion.a
               variants={variants}
               className="button hero-delivery-button"
               href={restaurantPhoneHref}
-              aria-label="Yetkazib berish uchun qo‘ng‘iroq qilish"
-            >
-              Yetkazib berish <Phone size={17} aria-hidden="true" />
+              aria-label={t("Yetkazib berish uchun qo‘ng‘iroq qilish")}
+            >{t("Yetkazib berish")} <Phone size={17} aria-hidden="true" />
             </motion.a>
           )}
           <InstagramFollow variants={variants} />
         </div>
       </motion.div>
-      <a className="hero-feedback-link" href="#feedback-title" aria-label="Fikr va mulohazalar bo‘limiga o‘tish">
+      <a className="hero-feedback-link" href="#feedback-title" aria-label={t("Fikr va mulohazalar bo‘limiga o‘tish")}>
         <MessageSquareText size={17} aria-hidden="true" />
-        <span>Fikr va mulohazalar</span>
+        <span>{t("Fikr va mulohazalar")}</span>
         <ArrowDown size={16} aria-hidden="true" />
       </a>
     </section>

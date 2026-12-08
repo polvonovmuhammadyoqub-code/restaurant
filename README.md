@@ -136,3 +136,38 @@ To add an image to shared links, place a restaurant image at `public/og-image.jp
 <meta property="og:image" content="https://www.example.com/og-image.jpg" />
 <meta property="og:image:alt" content="TAVRENO restorani" />
 ```
+
+## Reservation requests and room photography
+
+The reservation form sends a pending request to the restaurant's private Telegram inbox through the existing `POST /api/telegram` function. The inbox message is the persistent record. It contains the room ID, date and time in Asia/Tashkent, guest count, contact details, any notes, and the request reference. There is no database migration or online availability system. Staff confirm requests directly with guests. Use a private Telegram inbox accessible only to staff authorized to see booking contact details.
+
+The web form supplies a UUID `Idempotency-Key` and preserves it when retrying the same draft. Successful duplicates on the same function instance return the same reference for up to 24 hours. A restart, a different server instance, or an ambiguous Telegram timeout can still produce duplicate inbox messages with the same reference. If the bot is unconfigured or does not acknowledge a request, the confirmation screen does not appear. Legacy phone-based requests and feedback remain accepted.
+
+```json
+{
+  "kind": "reservation",
+  "hallId": "VIP_ROOM",
+  "date": "2026-12-20",
+  "time": "19:15",
+  "guests": 2,
+  "name": "Example Guest",
+  "phone": "",
+  "telegram": "@example_guest",
+  "note": ""
+}
+```
+
+A successful keyed request returns `{ "ok": true, "reference": "TV-0123456789ABCDEF", "status": "pending" }`. Supply at least one validated contact. Allowed rooms are `MAIN_HALL`, `VIP_ROOM`, and `BANQUET_HALL`. Invalid input returns `400`, reuse of a key with different data returns `409`, rate limiting returns `429`, and Telegram errors or missing configuration return `502` or `503`. When hours are unverified, the form accepts a requested time. Set confirmed operating hours in [reservation.ts](src/config/reservation.ts) to enable generated time slots.
+
+The gallery and booking selector share [room media configuration](src/config/rooms.ts). Put verified room photos in `public/images/rooms/` and set the corresponding `image` path for each room. Prefer WebP with readable subjects at a 4:3 crop. Until photos are provided, the UI labels its decorative room illustrations as placeholders.
+
+### Browser QA
+
+Run `npm run build` and `npx playwright-core install chromium webkit`, then run the checks below. They exercise the built site and actual reservation handler with a mock Telegram transport.
+
+```sh
+TAVRENO_BROWSER=chromium node scripts/mobile-reservation-qa.mjs
+TAVRENO_BROWSER=webkit node scripts/mobile-reservation-qa.mjs
+```
+
+Add `TAVRENO_SCREENSHOTS=/absolute/output/path` to capture the main layouts and reservation confirmation.

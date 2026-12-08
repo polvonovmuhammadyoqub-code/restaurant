@@ -1,41 +1,45 @@
-import { ArrowRight, ShoppingBag } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { useLayoutEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { formatPrice } from '../../lib/formatPrice';
 import { useCart } from '../../features/cart/CartContext';
+import { useLanguage } from '../../i18n/LanguageContext';
 
 export function MenuCartBar() {
+  const { t, locale, language } = useLanguage();
   const { itemCount, subtotals } = useCart();
-  const subtotal = subtotals[0];
+  const { search } = useLocation();
+  const reduce = useReducedMotion();
+  const visible = itemCount > 0;
+  const count = new Intl.NumberFormat(locale).format(itemCount);
 
-  return (
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-menu-cart', visible);
+    return () => document.documentElement.removeAttribute('data-menu-cart');
+  }, [visible]);
+
+  return createPortal(
     <AnimatePresence>
-      {itemCount > 0 && (
-        <motion.div
-          className="menu-cart-dock"
-          initial={{ opacity: 0, y: 24, scale: .98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 24, scale: .98 }}
-          transition={{ duration: .22 }}
-        >
-          <Link
-            className="menu-cart-bar"
-            to="/cart"
-            aria-label={`Savatchani ko‘rish, ${itemCount} ta taom`}
-          >
-            <span className="menu-cart-count">{itemCount}</span>
+      {visible && (
+        <motion.aside className="menu-cart-dock"
+          initial={reduce ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduce ? undefined : { opacity: 0, y: 5 }}
+          transition={{ duration: reduce ? 0 : .2 }}>
+          <Link className="menu-cart-bar" to={{ pathname: '/cart', search }}
+            aria-label={`${t('Savatchani ko‘rish')}, ${t('Tanlangan taomlar')}: ${count}`}>
+            <span className="menu-cart-count">{count}</span>
             <span className="menu-cart-copy">
-              <small>Tanlangan taomlar</small>
-              <strong>{subtotal ? formatPrice(subtotal.amount, subtotal.currency) : 'Savatchani ko‘rish'}</strong>
+              {subtotals.length ? subtotals.map(({ amount, currency }) => (
+                <strong key={currency ?? ''}>{formatPrice(amount, currency, language)}</strong>
+              )) : <strong>{t('Narx aniqlanmagan')}</strong>}
             </span>
-            <span className="menu-cart-view">
-              <ShoppingBag size={16} aria-hidden="true" />
-              Ko‘rish
-              <ArrowRight size={15} aria-hidden="true" />
-            </span>
+            <span className="menu-cart-view">{t('Savat')} <ArrowRight size={16} aria-hidden="true" /></span>
           </Link>
-        </motion.div>
+        </motion.aside>
       )}
-    </AnimatePresence>
+    </AnimatePresence>, document.body,
   );
 }

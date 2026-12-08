@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { ArrowUpRight } from 'lucide-react';
 import { restaurant } from '../../config/restaurant';
 import { ContactActions, hasContactActions } from './ContactActions';
@@ -22,17 +23,17 @@ const mapUrl = getMapUrl();
 export const hasContactSection = Boolean(hasContactActions || restaurant.address || restaurant.workingHours || mapUrl);
 
 export function ContactSection() {
+  const { t } = useLanguage();
   if (!hasContactSection) return null;
 
   return (
     <section className="footer-contact" aria-labelledby="footer-contact-title">
-      <h2 className="footer-label" id="footer-contact-title">Bog‘lanish</h2>
+      <h2 className="footer-label" id="footer-contact-title">{t("Bog‘lanish")}</h2>
       <ContactActions />
       {restaurant.address && <p className="footer-detail">{restaurant.address}</p>}
       {restaurant.workingHours && <p className="footer-detail">{restaurant.workingHours}</p>}
       {mapUrl && (
-        <a className="footer-link footer-map-link" href={mapUrl}>
-          Xaritada ko‘rish <ArrowUpRight size={14} aria-hidden="true" />
+        <a className="footer-link footer-map-link" href={mapUrl}>{t("Xaritada ko‘rish")} <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       )}
     </section>

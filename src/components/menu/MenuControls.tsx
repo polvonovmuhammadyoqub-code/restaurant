@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { motion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import { useRef, type RefObject } from 'react';
@@ -8,19 +9,20 @@ export function MenuSearch({ input, value, onChange }: {
   value: string;
   onChange: (value: string) => void;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="menu-search">
       <Search size={19} aria-hidden="true" />
       <input
         ref={input}
         type="search"
-        aria-label="Taom qidirish"
-        placeholder="Taom qidiring..."
+        aria-label={t("Taom qidirish")}
+        placeholder={t("Taom qidiring...")}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />
       {value && (
-        <button type="button" aria-label="Qidiruvni tozalash" onClick={() => {
+        <button type="button" aria-label={t("Qidiruvni tozalash")} onClick={() => {
           onChange('');
           input.current?.focus();
         }}>
@@ -36,10 +38,11 @@ export function CategoryTabs({ categories, selected, onSelect }: {
   selected: string;
   onSelect: (categoryId: string) => void;
 }) {
+  const { t } = useLanguage();
   const rail = useRef<HTMLDivElement>(null);
   return (
     <div className="menu-tabs">
-      <div className="menu-filters" ref={rail} role="group" aria-label="Taom toifalari">
+      <div className="menu-filters" ref={rail} role="group" aria-label={t("Taom toifalari")}>
         {[{ id: '', name: 'Barchasi' }, ...categories].map(({ id, name }) => (
           <button
             key={id}
@@ -63,7 +66,7 @@ export function CategoryTabs({ categories, selected, onSelect }: {
                 aria-hidden="true"
               />
             )}
-            <span>{name}</span>
+            <span>{t(name)}</span>
           </button>
         ))}
       </div>

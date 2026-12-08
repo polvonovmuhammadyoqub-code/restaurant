@@ -12,6 +12,8 @@ import { SiteErrorBoundary } from './components/site/SiteErrorBoundary';
 import { SiteFooter } from './components/site/SiteFooter';
 import { testMenu } from './data/menu';
 import { CartProvider } from './features/cart/CartContext';
+import { LanguageProvider } from './i18n/LanguageProvider';
+import { useLanguage } from './i18n/LanguageContext';
 import './styles.css';
 
 const MenuPage = lazy(() => import('./components/MenuPage').then(({ MenuPage }) => ({ default: MenuPage })));
@@ -43,9 +45,10 @@ function RouteContent({ children }: { children: ReactNode }) {
 }
 
 function RoutePlaceholder() {
+  const { t } = useLanguage();
   return (
     <div className="route-placeholder" role="status">
-      <span className="visually-hidden">Sahifa ochilmoqda</span>
+      <span className="visually-hidden">{t('Sahifa ochilmoqda')}</span>
       <span aria-hidden="true" />
       <span aria-hidden="true" />
     </div>
@@ -54,10 +57,11 @@ function RoutePlaceholder() {
 
 function App() {
   const { pathname } = useLocation();
+  const { t } = useLanguage();
 
   return (
     <MotionConfig reducedMotion="user">
-      <a className="skip-link" href="#main-content">Asosiy mazmunga o‘tish</a>
+      <a className="skip-link" href="#main-content">{t('Asosiy mazmunga o‘tish')}</a>
       <Navigation />
       <main id="main-content" tabIndex={-1}>
         <Suspense fallback={<RoutePlaceholder />}>
@@ -82,10 +86,12 @@ function App() {
 
 createRoot(document.getElementById('root')!).render(
   <SiteErrorBoundary>
-    <BrowserRouter>
+    <LanguageProvider>
+      <BrowserRouter>
       <CartProvider key={testMenu ? 'preview' : 'live'} preview={Boolean(testMenu)}>
         <App />
       </CartProvider>
-    </BrowserRouter>
+      </BrowserRouter>
+    </LanguageProvider>
   </SiteErrorBoundary>,
 );

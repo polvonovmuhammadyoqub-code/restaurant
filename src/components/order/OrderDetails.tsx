@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageContext';
 import { useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { orderConfig } from '../../config/order';
@@ -38,6 +39,7 @@ export function OrderDetails({ type, fields, onChange, onBack, onNext }: {
   onBack: () => void;
   onNext: (draft: OrderDraft) => void;
 }) {
+  const { t } = useLanguage();
   const [errors, setErrors] = useState<FieldErrors>({});
   const delivery = type === 'delivery';
 
@@ -62,9 +64,9 @@ export function OrderDetails({ type, fields, onChange, onBack, onNext }: {
     const phone = normalizeOrderPhone(fields.phone);
     const address = fields.address.trim();
     const nextErrors: FieldErrors = {
-      name: name ? undefined : 'Ismingizni kiriting.',
-      phone: phone ? undefined : 'To‘g‘ri O‘zbekiston telefon raqamini kiriting.',
-      address: delivery && !address ? 'Yetkazib berish manzilini kiriting.' : undefined,
+      name: name ? undefined : "Ismingizni kiriting.",
+      phone: phone ? undefined : "To‘g‘ri O‘zbekiston telefon raqamini kiriting.",
+      address: delivery && !address ? "Yetkazib berish manzilini kiriting." : undefined,
     };
     const firstError = Object.keys(nextErrors).find((field) => nextErrors[field as FieldName]);
     setErrors(nextErrors);
@@ -86,33 +88,32 @@ export function OrderDetails({ type, fields, onChange, onBack, onNext }: {
   return (
     <form noValidate onSubmit={submit}>
       {!delivery && orderConfig.pickupAddress && (
-        <p className="order-intro">Olib ketish manzili — {orderConfig.pickupAddress}</p>
+        <p className="order-intro">{t('Olib ketish manzili')} — {orderConfig.pickupAddress}</p>
       )}
       <div className="order-fields">
-        <Field name="name" label="Ismingiz" error={errors.name}>
+        <Field name="name" label={t("Ismingiz")} error={errors.name && t(errors.name)}>
           <input {...bindField('name')} autoComplete="name" maxLength={100} required />
         </Field>
-        <Field name="phone" label="Telefon raqamingiz" error={errors.phone}>
+        <Field name="phone" label={t("Telefon raqamingiz")} error={errors.phone && t(errors.phone)}>
           <input {...bindField('phone')} type="tel" autoComplete="tel" placeholder="+998 __ ___ __ __" inputMode="tel" required />
         </Field>
         {delivery && (
           <>
-            <Field name="address" label="Yetkazib berish manzili" error={errors.address} wide>
+            <Field name="address" label={t("Yetkazib berish manzili")} error={errors.address && t(errors.address)} wide>
               <input {...bindField('address')} autoComplete="street-address" maxLength={240} required />
             </Field>
-            <Field name="landmark" label="Mo‘ljal" wide>
+            <Field name="landmark" label={t("Mo‘ljal")} wide>
               <input {...bindField('landmark')} maxLength={160} />
             </Field>
           </>
         )}
-        <Field name="note" label="Buyurtmaga izoh" wide>
+        <Field name="note" label={t("Buyurtmaga izoh")} wide>
           <textarea {...bindField('note')} rows={3} maxLength={500} />
         </Field>
       </div>
       <div className="order-actions">
-        <button className="button" type="button" onClick={onBack}>Orqaga</button>
-        <button className="button button-primary" type="submit">
-          Buyurtmani tekshirish <ArrowRight size={16} aria-hidden="true" />
+        <button className="button" type="button" onClick={onBack}>{t("Orqaga")}</button>
+        <button className="button button-primary" type="submit">{t("Buyurtmani tekshirish")} <ArrowRight size={16} aria-hidden="true" />
         </button>
       </div>
     </form>

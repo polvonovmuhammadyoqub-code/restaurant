@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageContext';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pause } from 'lucide-react';
 import type { VideoSlide } from '../config/media';
@@ -106,7 +107,7 @@ function VideoLayer({ src, objectPosition, playing, preload, drawn, shown, incom
 export function VideoCarousel({
   slides,
   hero = false,
-  fallback = <span className="video-placeholder">Video tez orada qo‘shiladi</span>,
+  fallback,
   still,
   className = hero ? 'hero-video' : 'food-video',
   showIndicators = false,
@@ -120,6 +121,7 @@ export function VideoCarousel({
   showIndicators?: boolean;
   pausePlayback?: boolean;
 }) {
+  const { t } = useLanguage();
   const container = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState(() => {
     const visible = hero || typeof IntersectionObserver === 'undefined';
@@ -252,7 +254,7 @@ export function VideoCarousel({
           onError={() => setFailedPosters((previous) => new Set([...previous, poster]))}
         />
       )}
-      {!hero && !hasPoster && !(showClips && (currentDrawn || incomingDrawn)) && fallback}
+      {!hero && !hasPoster && !(showClips && (currentDrawn || incomingDrawn)) && (fallback === undefined ? <span className="video-placeholder">{t('Video tez orada qo‘shiladi')}</span> : fallback)}
       {showClips && layers.map(({ src, objectPosition, incoming }) => (
         <VideoLayer
           key={src}
@@ -279,7 +281,7 @@ export function VideoCarousel({
           <button
             className="video-carousel-pause"
             type="button"
-            aria-label="Video harakatini to‘xtatish"
+            aria-label={t("Video harakatini to‘xtatish")}
             aria-pressed={paused}
             onClick={() => setPaused(!paused)}
           >
