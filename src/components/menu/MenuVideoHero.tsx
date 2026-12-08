@@ -5,17 +5,11 @@ import { menuVideos } from '../../config/media';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { VideoCarousel } from '../VideoCarousel';
 
-function centerTile(track: HTMLDivElement, index: number, behavior: ScrollBehavior) {
-  const tile = track.children[index];
-  if (!(tile instanceof HTMLElement)) return;
-  track.scrollTo({ left: tile.offsetLeft + (tile.offsetWidth - track.clientWidth) / 2, behavior });
-}
-
 export function MenuVideoHero() {
   const { t } = useLanguage();
   const reduce = useReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
-  const active = useRef(0);
+  const offset = useRef(0);
   const [paused, setPaused] = useState(false);
   const [interacting, setInteracting] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -36,27 +30,28 @@ export function MenuVideoHero() {
   useEffect(() => {
     const track = trackRef.current;
     if (!track || paused || reduce || !visible || !tabVisible || interacting || menuVideos.length < 2) return;
-    const timer = window.setInterval(() => {
-      const next = (active.current + 1) % menuVideos.length;
-      centerTile(track, next, next === 0 ? 'instant' : 'smooth');
-    }, 5500);
-    return () => window.clearInterval(timer);
+    let frame = 0;
+    let previous = 0;
+    const pixelsPerSecond = 24;
+    const tick = (now: number) => {
+      if (previous) {
+        const elapsed = Math.min((now - previous) / 1000, 0.05);
+        const first = track.children[0] as HTMLElement | undefined;
+        const repeated = track.children[menuVideos.length] as HTMLElement | undefined;
+        const cycle = first && repeated ? repeated.offsetLeft - first.offsetLeft : 0;
+        if (cycle > 0) {
+          offset.current = (offset.current + pixelsPerSecond * elapsed) % cycle;
+          track.scrollLeft = offset.current;
+        }
+      }
+      previous = now;
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
   }, [paused, reduce, visible, tabVisible, interacting]);
 
   useEffect(() => () => window.clearTimeout(timeout.current), []);
-
-  function detectCenter(track: HTMLDivElement) {
-    const center = track.scrollLeft + track.clientWidth / 2;
-    let best = Infinity;
-    Array.from(track.children).forEach((child, index) => {
-      if (!(child instanceof HTMLElement)) return;
-      const distance = Math.abs(child.offsetLeft + child.offsetWidth / 2 - center);
-      if (distance < best) {
-        best = distance;
-        active.current = index;
-      }
-    });
-  }
 
   function endTouch() {
     window.clearTimeout(timeout.current);
@@ -79,17 +74,10 @@ export function MenuVideoHero() {
       tabIndex={0} ref={trackRef}
       onPointerEnter={(event) => { if (event.pointerType === 'mouse') setInteracting(true); }}
       onPointerLeave={(event) => { if (event.pointerType === 'mouse') setInteracting(false); }}
-      onFocus={() => setInteracting(true)} onBlur={() => setInteracting(false)}
       onTouchStart={() => { window.clearTimeout(timeout.current); setInteracting(true); }}
       onTouchEnd={endTouch} onTouchCancel={endTouch}
-      onScroll={(event) => detectCenter(event.currentTarget)}
-      onKeyDown={(event) => {
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-        event.preventDefault();
-        const direction = event.key === 'ArrowRight' ? 1 : -1;
-        centerTile(event.currentTarget, Math.max(0, Math.min(menuVideos.length - 1, active.current + direction)), reduce ? 'instant' : 'smooth');
-      }}>
-      {menuVideos.map(({ slide, label }) => <article className="menu-motion-card" key={slide.src}>
+      >
+      {[...menuVideos, ...menuVideos, ...menuVideos].map(({ slide, label }, index) => <article className="menu-motion-card" key={`${slide.src}-${index}`} aria-hidden={index >= menuVideos.length ? true : undefined}>
         <VideoCarousel slides={[slide]} still={slide.poster} className="menu-motion-video" fallback={null} pausePlayback={paused} />
         <div className="menu-motion-label"><span>{t(label)}</span></div>
       </article>)}
