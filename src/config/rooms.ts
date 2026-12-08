@@ -1,5 +1,22 @@
-export const roomDetails: Record<string, { description: string; image?: string }> = {
-  MAIN_HALL: { description: 'Kundalik tashriflar uchun nafis va shinam muhit.' },
-  VIP_ROOM: { description: 'Maxsus uchrashuvlar va yaqin davralar uchun xususiy muhit.' },
-  BANQUET_HALL: { description: 'Bayramlar va alohida tadbirlar uchun muhit.' },
+// Wikimedia Commons sample interiors, not photographs of the actual TAVRENO rooms.
+// Keep the author/license credit visible until verified restaurant photography replaces them.
+export const roomDetails: Record<string, { description: string; image?: string; credit?: string; source?: string }> = {
+  MAIN_HALL: {
+    description: 'Kundalik tashriflar uchun nafis va shinam muhit.',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Restaurant_interior%2C_Paris.jpg?width=1200',
+    credit: 'Gerda Arendt · CC0 1.0',
+    source: 'https://commons.wikimedia.org/wiki/File:Restaurant_interior,_Paris.jpg',
+  },
+  VIP_ROOM: {
+    description: 'Maxsus uchrashuvlar va yaqin davralar uchun xususiy muhit.',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Michelin_two-starred_Shang_Palace_grand_private_dining_room.jpg?width=1200',
+    credit: 'Ksl.communications · CC BY-SA',
+    source: 'https://commons.wikimedia.org/wiki/File:Michelin_two-starred_Shang_Palace_grand_private_dining_room.jpg',
+  },
+  BANQUET_HALL: {
+    description: 'Bayramlar va alohida tadbirlar uchun muhit.',
+    image: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ritz_Hotel_London_Dining_Room.JPG?width=1200',
+    credit: 'Wikimedia Commons · see image license',
+    source: 'https://commons.wikimedia.org/wiki/File:Ritz_Hotel_London_Dining_Room.JPG',
+  },
 };
